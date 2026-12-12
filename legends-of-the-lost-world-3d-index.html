@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Legends of the Lost World 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a18;font-family:system-ui,Arial;color:#fff;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#brand{position:absolute;top:14px;left:14px;font-weight:800;letter-spacing:1px;text-shadow:0 2px 8px #000;font-size:14px}
+#mission{position:absolute;top:44px;left:14px;background:#10231dcc;border:1px solid #b6d2a455;border-radius:10px;padding:9px 12px;font-size:12px}
+#health{position:absolute;top:14px;right:14px;background:#10231dcc;border:1px solid #b6d2a455;border-radius:20px;padding:8px 12px;font-size:13px}
+#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:11px;color:#e6e6d4;background:#10231dbb;padding:7px 12px;border-radius:20px;white-space:nowrap}
+#stick{pointer-events:auto;position:absolute;left:24px;bottom:35px;width:116px;height:116px;border-radius:50%;background:#dcebd322;border:2px solid #e5f0d966;touch-action:none}
+#nub{position:absolute;width:48px;height:48px;left:32px;top:32px;border-radius:50%;background:#dcebd988;border:2px solid #fff9}
+#attack{pointer-events:auto;position:absolute;right:25px;bottom:48px;width:76px;height:76px;border-radius:50%;border:2px solid #ffe7a9;background:#a64b24dd;color:white;font-weight:900;font-size:13px;box-shadow:0 4px 18px #0008}
+#attack:active{transform:scale(.94);background:#d66a2e}
+#message{position:absolute;left:50%;top:24%;transform:translateX(-50%);font-size:13px;font-weight:700;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .2s}
+@media(min-width:800px){#stick{width:130px;height:130px}#nub{left:39px;top:39px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+  <div id="brand">LEGENDS OF THE LOST WORLD 3D</div>
+  <div id="mission">MISSION 01 · Find the forgotten temple</div>
+  <div id="health">♥ <span id="hp">100</span> &nbsp; ◈ <span id="gems">0</span></div>
+  <div id="message">Monster defeated!</div>
+  <div id="stick"><div id="nub"></div></div>
+  <button id="attack">ATTACK</button>
+  <div id="hint">Move with joystick · Tap ATTACK near the guardian</div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const host=document.querySelector('#game');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bb8b0);
+scene.fog=new THREE.Fog(0x9bb8b0,24,92);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+host.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xd9f1ff,0x4c3825,2.0));
+const sun=new THREE.DirectionalLight(0xffe3b5,2.5);sun.position.set(-18,30,12);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+
+const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const groundMat=mat(0x526b43), bark=mat(0x59402d), bark2=mat(0x745239), leaf1=mat(0x315c38),leaf2=mat(0x477447),stone=mat(0x777b70),stoneDark=mat(0x4e554f),gold=mat(0xd8ad55,.45);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+// Low rolling terrain accents
+for(let i=0;i<45;i++){let x=(Math.random()-.5)*100,z=(Math.random()-.5)*100;
+ const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.25+Math.random()*.65,0),i%3?stone:mat(0x6c8050));
+ rock.position.set(x,.15,z);rock.scale.y=.45;rock.rotation.set(Math.random(),Math.random(),Math.random());rock.castShadow=true;scene.add(rock);}
+
+// Natural-looking forest: tapered trunks, layered irregular crowns
+function tree(x,z,s=1){
+ const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.42,3.7,9),bark);trunk.position.y=1.85;trunk.castShadow=true;g.add(trunk);
+ for(let k=0;k<4;k++){const br=new THREE.Mesh(new THREE.CylinderGeometry(.07,.14,1.8,7),bark2);br.position.set((k-1.5)*.34,2.3,-.12);br.rotation.z=(k-1.5)*-.28; br.rotation.x=.35; br.castShadow=true;g.add(br);}
+ for(let j=0;j<7;j++){let a=j*2.4;let r=.45+Math.random()*.55;
+ const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15+Math.random()*.4,1),j%2?leaf1:leaf2);
+ crown.position.set(Math.cos(a)*r,3.5+Math.random()*1.0,Math.sin(a)*r);crown.scale.set(1.05,.82,1);crown.castShadow=true;g.add(crown);}
+ scene.add(g);
+}
+for(let i=0;i<52;i++){let x=(Math.random()-.5)*78,z=(Math.random()-.5)*78;if(Math.hypot(x,z)>9)tree(x,z,.8+Math.random()*.65);}
+
+// Ancient temple ahead
+const temple=new THREE.Group();temple.position.set(0,0,-19);scene.add(temple);
+function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+box(temple,13,.8,8,stone,0,.4,0);box(temple,10,.5,6,stoneDark,0,1.05,0);
+for(let x of [-4.2,-1.4,1.4,4.2]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.48,.58,5,10),stone);c.position.set(x,3.8,-1.5);c.castShadow=true;temple.add(c);box(temple,1.3,.25,1.3,gold,x,6.35,-1.5);}
+box(temple,11,.8,2,stone,0,6.5,-1.5);box(temple,9,.35,1.5,stoneDark,0,7.05,-1.5);
+for(let i=0;i<5;i++){box(temple,1.3,.18,1.3,gold,0,1.5+i*.78,-4.1);}
+const portal=new THREE.Mesh(new THREE.TorusGeometry(1.35,.12,8,24),gold);portal.position.set(0,3.3,-1.4);temple.add(portal);
+
+// Player model
+const player=new THREE.Group();scene.add(player);
+const skin=mat(0xc58f68),cloth=mat(0x344c55),leather=mat(0x60422d),metal=mat(0x9ba6a0,.55);
+const torso= new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,4,8),cloth);torso.position.y=1.35;torso.castShadow=true;player.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.31,12,10),skin);head.position.y=2.12;head.castShadow=true;player.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8,0,Math.PI*2,0,Math.PI*.55),leather);hair.position.y=2.23;player.add(hair);
+const armL=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.58,3,6),skin),armR=armL.clone();armL.position.set(-.52,1.4,0);armR.position.set(.52,1.4,0);player.add(armL,armR);
+const legL=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.62,3,6),leather),legR=legL.clone();legL.position.set(-.22,.48,0);legR.position.set(.22,.48,0);player.add(legL,legR);
+player.position.set(0,0,4);
+
+// Guardian monster
+const monster=new THREE.Group();scene.add(monster);monster.position.set(0,0,-11);
+const mbody=new THREE.Mesh(new THREE.SphereGeometry(.85,14,12),mat(0x526b50));mbody.position.y=1.15;mbody.scale.set(1,1.25,.8);monster.add(mbody);
+const mhead=new THREE.Mesh(new THREE.SphereGeometry(.53,12,10),mat(0x647e58));mhead.position.set(0,2.15,.12);monster.add(mhead);
+const eyeMat=new THREE.MeshStandardMaterial({color:0xffb34c,emissive:0x8b3500,emissiveIntensity:1.4});
+for(let x of [-.2,.2]){let e=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),eyeMat);e.position.set(x,2.2,.58);monster.add(e);}
+for(let x of [-.65,.65]){let horn=new THREE.Mesh(new THREE.ConeGeometry(.18,.8,7),stoneDark);horn.position.set(x,2.72,0);horn.rotation.z=x<0?.35:-.35;monster.add(horn);}
+for(let x of [-.48,.48]){let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.65,3,6),mat(0x394b3b));leg.position.set(x,.38,0);monster.add(leg);}
+monster.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+
+let hp=100,gems=0,monsterHP=3,attackFlash=0;
+const hpEl=document.querySelector('#hp'),gemEl=document.querySelector('#gems'),message=document.querySelector('#message');
+function say(t){message.textContent=t;message.style.opacity=1;clearTimeout(say.timer);say.timer=setTimeout(()=>message.style.opacity=0,1500);}
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let joy={x:0,y:0,active:false};const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');
+function setJoy(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),max=42;if(l>max){dx=dx/l*max;dy=dy/l*max;}joy.x=dx/max;joy.y=dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`;}
+stick.addEventListener('pointerdown',e=>{joy.active=true;stick.setPointerCapture(e.pointerId);setJoy(e)});
+stick.addEventListener('pointermove',e=>{if(joy.active)setJoy(e)});
+function stopJoy(){joy.active=false;joy.x=joy.y=0;nub.style.transform='translate(0,0)'}
+stick.addEventListener('pointerup',stopJoy);stick.addEventListener('pointercancel',stopJoy);
+function attack(){if(player.position.distanceTo(monster.position)<4.2&&monsterHP>0){monsterHP--;monster.position.x+=(monster.position.x-player.position.x)*.18+.2;if(monsterHP<=0){monster.visible=false;gems+=5;gemEl.textContent=gems;say('Guardian defeated! +5 relics');document.querySelector('#mission').textContent='MISSION COMPLETE · Temple discovered';}else say('Hit! Guardian weakened');}else say('Move closer to the guardian');}
+document.querySelector('#attack').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
+
+let yaw=0,last=performance.now();
+function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;
+ let ix=joy.x+(keys.d?1:0)-(keys.a?1:0),iz=joy.y+(keys.s?1:0)-(keys.w?1:0);
+ let len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}
+ const moving=len>.08;const speed=4.2;
+ if(moving){const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(forward.z,0,-forward.x);player.position.addScaledVector(right,ix*speed*dt);player.position.addScaledVector(forward,iz*speed*dt);player.rotation.y=Math.atan2(ix,iz)+yaw;}
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-38,38);player.position.z=THREE.MathUtils.clamp(player.position.z,-38,38);
+ const t=now*.001;player.position.y=Math.abs(Math.sin(t*9))*(moving?.055:0);
+ monster.position.y=monster.visible?Math.sin(t*2)*.08:0;
+ const target=new THREE.Vector3(player.position.x,1.4,player.position.z);
+ const camOffset=new THREE.Vector3(0,5.5,9.5);camOffset.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+ camera.position.lerp(target.clone().add(camOffset),.09);camera.lookAt(target.clone().add(new THREE.Vector3(0,.4,-1.5)));
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));});
+</script>
+</body>
+</html>
