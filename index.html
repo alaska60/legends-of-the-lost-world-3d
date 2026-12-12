@@ -5,130 +5,794 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Legends of the Lost World 3D</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a18;font-family:system-ui,Arial;color:#fff;touch-action:none}
-#game{position:fixed;inset:0}canvas{display:block}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a18;font-family:system-ui,Arial;color:#fff;touch-action:none}
+#game{position:fixed;inset:0}
+canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none}
-#brand{position:absolute;top:14px;left:14px;font-weight:800;letter-spacing:1px;text-shadow:0 2px 8px #000;font-size:14px}
-#mission{position:absolute;top:44px;left:14px;background:#10231dcc;border:1px solid #b6d2a455;border-radius:10px;padding:9px 12px;font-size:12px}
-#health{position:absolute;top:14px;right:14px;background:#10231dcc;border:1px solid #b6d2a455;border-radius:20px;padding:8px 12px;font-size:13px}
-#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:11px;color:#e6e6d4;background:#10231dbb;padding:7px 12px;border-radius:20px;white-space:nowrap}
-#stick{pointer-events:auto;position:absolute;left:24px;bottom:35px;width:116px;height:116px;border-radius:50%;background:#dcebd322;border:2px solid #e5f0d966;touch-action:none}
+#brand{position:absolute;top:12px;left:12px;font-weight:900;letter-spacing:.7px;text-shadow:0 2px 8px #000;font-size:13px}
+#mission{position:absolute;top:39px;left:12px;background:#10231dcc;border:1px solid #b6d2a455;border-radius:10px;padding:8px 10px;font-size:11px;max-width:72vw}
+#health{position:absolute;top:12px;right:12px;background:#10231dcc;border:1px solid #b6d2a455;border-radius:20px;padding:8px 11px;font-size:12px}
+#bossbar{position:absolute;top:78px;left:50%;transform:translateX(-50%);width:min(240px,60vw);height:10px;border:1px solid #ffe1a5;border-radius:10px;background:#211b16;display:none;overflow:hidden}
+#bossfill{height:100%;width:100%;background:#c64a36}
+#message{position:absolute;left:50%;top:23%;transform:translateX(-50%);font-size:13px;font-weight:800;text-shadow:0 2px 6px #000;background:#10231dcc;padding:8px 12px;border-radius:10px;opacity:0;transition:opacity .2s;white-space:nowrap}
+#hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:10px;color:#e6e6d4;background:#10231dbb;padding:7px 10px;border-radius:20px;white-space:nowrap}
+#stick{pointer-events:auto;position:absolute;left:20px;bottom:30px;width:116px;height:116px;border-radius:50%;background:#dcebd322;border:2px solid #e5f0d966;touch-action:none}
 #nub{position:absolute;width:48px;height:48px;left:32px;top:32px;border-radius:50%;background:#dcebd988;border:2px solid #fff9}
-#attack{pointer-events:auto;position:absolute;right:25px;bottom:48px;width:76px;height:76px;border-radius:50%;border:2px solid #ffe7a9;background:#a64b24dd;color:white;font-weight:900;font-size:13px;box-shadow:0 4px 18px #0008}
+#attack{pointer-events:auto;position:absolute;right:22px;bottom:42px;width:78px;height:78px;border-radius:50%;border:2px solid #ffe7a9;background:#a64b24dd;color:white;font-weight:900;font-size:12px;box-shadow:0 4px 18px #0008}
 #attack:active{transform:scale(.94);background:#d66a2e}
-#message{position:absolute;left:50%;top:24%;transform:translateX(-50%);font-size:13px;font-weight:700;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .2s}
+#interact{pointer-events:auto;position:absolute;right:30px;bottom:130px;width:66px;height:48px;border-radius:14px;border:1px solid #f3d58a;background:#315b42dd;color:white;font-weight:800;font-size:10px;display:none}
 @media(min-width:800px){#stick{width:130px;height:130px}#nub{left:39px;top:39px}}
 </style>
 </head>
 <body>
 <div id="game"></div>
 <div id="hud">
-  <div id="brand">LEGENDS OF THE LOST WORLD 3D</div>
-  <div id="mission">MISSION 01 · Find the forgotten temple</div>
-  <div id="health">♥ <span id="hp">100</span> &nbsp; ◈ <span id="gems">0</span></div>
-  <div id="message">Monster defeated!</div>
-  <div id="stick"><div id="nub"></div></div>
-  <button id="attack">ATTACK</button>
-  <div id="hint">Move with joystick · Tap ATTACK near the guardian</div>
+ <div id="brand">LEGENDS OF THE LOST WORLD 3D</div>
+ <div id="mission">MISSION 01 · Find the forgotten temple</div>
+ <div id="health">♥ <span id="hp">100</span> &nbsp; ◈ <span id="gems">0</span></div>
+ <div id="bossbar"><div id="bossfill"></div></div>
+ <div id="message"></div>
+ <div id="stick"><div id="nub"></div></div>
+ <button id="interact">OPEN</button>
+ <button id="attack">SWORD</button>
+ <div id="hint">Joystick: move · Swipe: look · SWORD: attack · OPEN: treasure</div>
 </div>
+
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const host=document.querySelector('#game');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9bb8b0);
-scene.fog=new THREE.Fog(0x9bb8b0,24,92);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
+scene.fog=new THREE.Fog(0x9bb8b0,26,105);
+
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,190);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
 host.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xd9f1ff,0x4c3825,2.0));
-const sun=new THREE.DirectionalLight(0xffe3b5,2.5);sun.position.set(-18,30,12);sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xd9f1ff,0x4c3825,2));
+const sun=new THREE.DirectionalLight(0xffe3b5,2.4);
+sun.position.set(-18,30,12);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-38;
+sun.shadow.camera.right=38;
+sun.shadow.camera.top=38;
+sun.shadow.camera.bottom=-38;
+scene.add(sun);
 
-const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
-const groundMat=mat(0x526b43), bark=mat(0x59402d), bark2=mat(0x745239), leaf1=mat(0x315c38),leaf2=mat(0x477447),stone=mat(0x777b70),stoneDark=mat(0x4e554f),gold=mat(0xd8ad55,.45);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const groundMat=mat(0x526b43);
+const bark=mat(0x59402d);
+const bark2=mat(0x745239);
+const leaf1=mat(0x315c38);
+const leaf2=mat(0x477447);
+const stone=mat(0x777b70);
+const stoneDark=mat(0x4e554f);
+const gold=mat(0xd8ad55,.45);
 
-// Low rolling terrain accents
-for(let i=0;i<45;i++){let x=(Math.random()-.5)*100,z=(Math.random()-.5)*100;
- const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.25+Math.random()*.65,0),i%3?stone:mat(0x6c8050));
- rock.position.set(x,.15,z);rock.scale.y=.45;rock.rotation.set(Math.random(),Math.random(),Math.random());rock.castShadow=true;scene.add(rock);}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),groundMat);
+ground.rotation.x=-Math.PI/2;
+ground.receiveShadow=true;
+scene.add(ground);
 
-// Natural-looking forest: tapered trunks, layered irregular crowns
+function box(parent,w,h,d,material,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ parent.add(m);
+ return m;
+}
+
+// Ground rocks
+for(let i=0;i<55;i++){
+ const x=(Math.random()-.5)*105;
+ const z=(Math.random()-.5)*105;
+ const rock=new THREE.Mesh(
+  new THREE.DodecahedronGeometry(.25+Math.random()*.6,0),
+  i%3?stone:mat(0x6c8050)
+ );
+ rock.position.set(x,.14,z);
+ rock.scale.y=.45;
+ rock.rotation.set(Math.random(),Math.random(),Math.random());
+ rock.castShadow=true;
+ scene.add(rock);
+}
+
+// Forest trees
 function tree(x,z,s=1){
- const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.42,3.7,9),bark);trunk.position.y=1.85;trunk.castShadow=true;g.add(trunk);
- for(let k=0;k<4;k++){const br=new THREE.Mesh(new THREE.CylinderGeometry(.07,.14,1.8,7),bark2);br.position.set((k-1.5)*.34,2.3,-.12);br.rotation.z=(k-1.5)*-.28; br.rotation.x=.35; br.castShadow=true;g.add(br);}
- for(let j=0;j<7;j++){let a=j*2.4;let r=.45+Math.random()*.55;
- const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15+Math.random()*.4,1),j%2?leaf1:leaf2);
- crown.position.set(Math.cos(a)*r,3.5+Math.random()*1.0,Math.sin(a)*r);crown.scale.set(1.05,.82,1);crown.castShadow=true;g.add(crown);}
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ g.scale.setScalar(s);
+
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.22,.42,3.7,9),bark
+ );
+ trunk.position.y=1.85;
+ trunk.castShadow=true;
+ g.add(trunk);
+
+ for(let k=0;k<4;k++){
+  const br=new THREE.Mesh(
+   new THREE.CylinderGeometry(.07,.14,1.8,7),bark2
+  );
+  br.position.set((k-1.5)*.34,2.3,-.12);
+  br.rotation.z=(k-1.5)*-.28;
+  br.rotation.x=.35;
+  br.castShadow=true;
+  g.add(br);
+ }
+
+ for(let j=0;j<7;j++){
+  const a=j*2.4;
+  const r=.45+Math.random()*.55;
+  const crown=new THREE.Mesh(
+   new THREE.IcosahedronGeometry(1.15+Math.random()*.4,1),
+   j%2?leaf1:leaf2
+  );
+  crown.position.set(
+   Math.cos(a)*r,
+   3.5+Math.random(),
+   Math.sin(a)*r
+  );
+  crown.scale.set(1.05,.82,1);
+  crown.castShadow=true;
+  g.add(crown);
+ }
  scene.add(g);
 }
-for(let i=0;i<52;i++){let x=(Math.random()-.5)*78,z=(Math.random()-.5)*78;if(Math.hypot(x,z)>9)tree(x,z,.8+Math.random()*.65);}
 
-// Ancient temple ahead
-const temple=new THREE.Group();temple.position.set(0,0,-19);scene.add(temple);
-function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
-box(temple,13,.8,8,stone,0,.4,0);box(temple,10,.5,6,stoneDark,0,1.05,0);
-for(let x of [-4.2,-1.4,1.4,4.2]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.48,.58,5,10),stone);c.position.set(x,3.8,-1.5);c.castShadow=true;temple.add(c);box(temple,1.3,.25,1.3,gold,x,6.35,-1.5);}
-box(temple,11,.8,2,stone,0,6.5,-1.5);box(temple,9,.35,1.5,stoneDark,0,7.05,-1.5);
-for(let i=0;i<5;i++){box(temple,1.3,.18,1.3,gold,0,1.5+i*.78,-4.1);}
-const portal=new THREE.Mesh(new THREE.TorusGeometry(1.35,.12,8,24),gold);portal.position.set(0,3.3,-1.4);temple.add(portal);
+for(let i=0;i<58;i++){
+ const x=(Math.random()-.5)*88;
+ const z=(Math.random()-.5)*88;
+ if(Math.hypot(x,z)>10)tree(x,z,.8+Math.random()*.65);
+}
 
-// Player model
-const player=new THREE.Group();scene.add(player);
-const skin=mat(0xc58f68),cloth=mat(0x344c55),leather=mat(0x60422d),metal=mat(0x9ba6a0,.55);
-const torso= new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,4,8),cloth);torso.position.y=1.35;torso.castShadow=true;player.add(torso);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.31,12,10),skin);head.position.y=2.12;head.castShadow=true;player.add(head);
-const hair=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8,0,Math.PI*2,0,Math.PI*.55),leather);hair.position.y=2.23;player.add(hair);
-const armL=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.58,3,6),skin),armR=armL.clone();armL.position.set(-.52,1.4,0);armR.position.set(.52,1.4,0);player.add(armL,armR);
-const legL=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.62,3,6),leather),legR=legL.clone();legL.position.set(-.22,.48,0);legR.position.set(.22,.48,0);player.add(legL,legR);
+// Ancient ruins
+function buildRuin(x,z,scale=1){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ g.scale.setScalar(scale);
+ scene.add(g);
+
+ box(g,11,.7,7,stone,0,.35,0);
+ box(g,9,.4,5,stoneDark,0,.9,0);
+
+ for(const px of [-3.5,0,3.5]){
+  const col=new THREE.Mesh(
+   new THREE.CylinderGeometry(.38,.48,4.4,9),stone
+  );
+  col.position.set(px,3.1,-1);
+  col.castShadow=true;
+  g.add(col);
+ }
+
+ box(g,10,.65,1.6,stone,0,5.45,-1);
+
+ const arch=new THREE.Mesh(
+  new THREE.TorusGeometry(1.15,.11,8,22),gold
+ );
+ arch.position.set(0,2.5,-.85);
+ g.add(arch);
+ return g;
+}
+
+const temple=buildRuin(0,-19,1);
+buildRuin(-23,-30,.65);
+buildRuin(25,-35,.72);
+
+// Player character
+const player=new THREE.Group();
+scene.add(player);
+
+const skin=mat(0xc58f68);
+const cloth=mat(0x344c55);
+const leather=mat(0x60422d);
+const metal=mat(0xb8c5c8,.35);
+
+const torso=new THREE.Mesh(
+ new THREE.CapsuleGeometry(.42,.85,4,8),cloth
+);
+torso.position.y=1.35;
+torso.castShadow=true;
+player.add(torso);
+
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(.31,12,10),skin
+);
+head.position.y=2.12;
+head.castShadow=true;
+player.add(head);
+
+const hair=new THREE.Mesh(
+ new THREE.SphereGeometry(.32,10,8,0,Math.PI*2,0,Math.PI*.55),
+ leather
+);
+hair.position.y=2.23;
+player.add(hair);
+
+function makeArm(x){
+ const p=new THREE.Group();
+ p.position.set(x,1.78,0);
+ const a=new THREE.Mesh(
+  new THREE.CapsuleGeometry(.13,.58,3,6),skin
+ );
+ a.position.y=-.4;
+ a.castShadow=true;
+ p.add(a);
+ player.add(p);
+ return p;
+}
+
+const armL=makeArm(-.52);
+const armR=makeArm(.52);
+
+const legL=new THREE.Mesh(
+ new THREE.CapsuleGeometry(.17,.62,3,6),leather
+ );
+const legR=legL.clone();
+legL.position.set(-.22,.48,0);
+legR.position.set(.22,.48,0);
+player.add(legL,legR);
+
+// Sword
+const sword=new THREE.Group();
+
+const blade=new THREE.Mesh(
+ new THREE.BoxGeometry(.105,.92,.12),metal
+);
+blade.position.y=.48;
+sword.add(blade);
+
+const guard=new THREE.Mesh(
+ new THREE.BoxGeometry(.48,.09,.16),gold
+);
+guard.position.y=.04;
+sword.add(guard);
+
+const grip=new THREE.Mesh(
+ new THREE.CylinderGeometry(.055,.055,.32,8),bark
+);
+grip.position.y=-.16;
+sword.add(grip);
+
+sword.position.set(.02,-.63,.04);
+sword.rotation.z=-.18;
+armR.add(sword);
+
 player.position.set(0,0,4);
 
-// Guardian monster
-const monster=new THREE.Group();scene.add(monster);monster.position.set(0,0,-11);
-const mbody=new THREE.Mesh(new THREE.SphereGeometry(.85,14,12),mat(0x526b50));mbody.position.y=1.15;mbody.scale.set(1,1.25,.8);monster.add(mbody);
-const mhead=new THREE.Mesh(new THREE.SphereGeometry(.53,12,10),mat(0x647e58));mhead.position.set(0,2.15,.12);monster.add(mhead);
-const eyeMat=new THREE.MeshStandardMaterial({color:0xffb34c,emissive:0x8b3500,emissiveIntensity:1.4});
-for(let x of [-.2,.2]){let e=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),eyeMat);e.position.set(x,2.2,.58);monster.add(e);}
-for(let x of [-.65,.65]){let horn=new THREE.Mesh(new THREE.ConeGeometry(.18,.8,7),stoneDark);horn.position.set(x,2.72,0);horn.rotation.z=x<0?.35:-.35;monster.add(horn);}
-for(let x of [-.48,.48]){let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.65,3,6),mat(0x394b3b));leg.position.set(x,.38,0);monster.add(leg);}
-monster.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+// UI and game state
+let hp=100;
+let gems=0;
+let attackTimer=0;
+let attackCooldown=0;
+let missionStep=0;
+let treasureOpened=false;
+let secretFound=false;
 
-let hp=100,gems=0,monsterHP=3,attackFlash=0;
-const hpEl=document.querySelector('#hp'),gemEl=document.querySelector('#gems'),message=document.querySelector('#message');
-function say(t){message.textContent=t;message.style.opacity=1;clearTimeout(say.timer);say.timer=setTimeout(()=>message.style.opacity=0,1500);}
-const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-let joy={x:0,y:0,active:false};const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');
-function setJoy(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),max=42;if(l>max){dx=dx/l*max;dy=dy/l*max;}joy.x=dx/max;joy.y=dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`;}
-stick.addEventListener('pointerdown',e=>{joy.active=true;stick.setPointerCapture(e.pointerId);setJoy(e)});
-stick.addEventListener('pointermove',e=>{if(joy.active)setJoy(e)});
-function stopJoy(){joy.active=false;joy.x=joy.y=0;nub.style.transform='translate(0,0)'}
-stick.addEventListener('pointerup',stopJoy);stick.addEventListener('pointercancel',stopJoy);
-function attack(){if(player.position.distanceTo(monster.position)<4.2&&monsterHP>0){monsterHP--;monster.position.x+=(monster.position.x-player.position.x)*.18+.2;if(monsterHP<=0){monster.visible=false;gems+=5;gemEl.textContent=gems;say('Guardian defeated! +5 relics');document.querySelector('#mission').textContent='MISSION COMPLETE · Temple discovered';}else say('Hit! Guardian weakened');}else say('Move closer to the guardian');}
-document.querySelector('#attack').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
+const hpEl=document.querySelector('#hp');
+const gemEl=document.querySelector('#gems');
+const missionEl=document.querySelector('#mission');
+const message=document.querySelector('#message');
+const bossbar=document.querySelector('#bossbar');
+const bossfill=document.querySelector('#bossfill');
+const interactBtn=document.querySelector('#interact');
 
-let yaw=0,last=performance.now();
-function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;
- let ix=joy.x+(keys.d?1:0)-(keys.a?1:0),iz=joy.y+(keys.s?1:0)-(keys.w?1:0);
- let len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}
- const moving=len>.08;const speed=4.2;
- if(moving){const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(forward.z,0,-forward.x);player.position.addScaledVector(right,ix*speed*dt);player.position.addScaledVector(forward,iz*speed*dt);player.rotation.y=Math.atan2(ix,iz)+yaw;}
- player.position.x=THREE.MathUtils.clamp(player.position.x,-38,38);player.position.z=THREE.MathUtils.clamp(player.position.z,-38,38);
- const t=now*.001;player.position.y=Math.abs(Math.sin(t*9))*(moving?.055:0);
- monster.position.y=monster.visible?Math.sin(t*2)*.08:0;
- const target=new THREE.Vector3(player.position.x,1.4,player.position.z);
- const camOffset=new THREE.Vector3(0,5.5,9.5);camOffset.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
- camera.position.lerp(target.clone().add(camOffset),.09);camera.lookAt(target.clone().add(new THREE.Vector3(0,.4,-1.5)));
+function say(t){
+ message.textContent=t;
+ message.style.opacity=1;
+ clearTimeout(say.timer);
+ say.timer=setTimeout(()=>message.style.opacity=0,1700);
+}
+
+function setHP(v){
+ hp=Math.max(0,Math.min(100,v));
+ hpEl.textContent=hp;
+ if(hp<=0)say('You were defeated! Refresh to retry.');
+}
+
+function addGems(v){
+ gems+=v;
+ gemEl.textContent=gems;
+}
+
+// Treasure chest
+function chestAt(x,z){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ scene.add(g);
+
+ box(g,1.05,.62,.72,bark,0,.38,0);
+ box(g,1.1,.16,.76,gold,0,.78,0);
+ box(g,.16,.24,.08,gold,0,.55,.39);
+
+ g.userData.kind='treasure';
+ return g;
+}
+
+const chest=chestAt(8,-25);
+
+const secretStone=new THREE.Mesh(
+ new THREE.DodecahedronGeometry(.55,0),gold
+);
+secretStone.position.set(-18,.55,-26);
+secretStone.castShadow=true;
+scene.add(secretStone);
+
+// Monster creation
+const enemies=[];
+
+function makeEnemy(type,x,z,isBoss=false){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ scene.add(g);
+
+ const bodyMat=mat(
+  type==='Moss Stalker'?0x526b50:
+  type==='Cave Brute'?0x66505b:0x76513b
+ );
+
+ const headMat=mat(
+  type==='Moss Stalker'?0x647e58:
+  type==='Cave Brute'?0x806577:0x95664a
+ );
+
+ const body=new THREE.Mesh(
+  new THREE.SphereGeometry(isBoss?1.05:.72,14,12),
+  bodyMat
+ );
+ body.position.y=isBoss?1.35:1.0;
+ body.scale.set(1,isBoss?1.35:1.2,.85);
+ g.add(body);
+
+ const head=new THREE.Mesh(
+  new THREE.SphereGeometry(isBoss?.65:.43,12,10),
+  headMat
+ );
+ head.position.set(0,isBoss?2.55:1.9,.12);
+ g.add(head);
+
+ const eyeMat=new THREE.MeshStandardMaterial({
+  color:0xffbd55,
+  emissive:0x9b3500,
+  emissiveIntensity:1.2
+ });
+
+ for(const sx of [-.17,.17]){
+  const eye=new THREE.Mesh(
+   new THREE.SphereGeometry(isBoss?.09:.065,8,8),
+   eyeMat
+  );
+  eye.position.set(sx,isBoss?2.62:1.95,.5);
+  g.add(eye);
+ }
+
+ for(const sx of [-.48,.48]){
+  const leg=new THREE.Mesh(
+   new THREE.CapsuleGeometry(isBoss?.23:.16,isBoss?.8:.55,3,6),
+   bodyMat
+  );
+  leg.position.set(sx,isBoss?.48:.35,0);
+  g.add(leg);
+ }
+
+ if(type==='Cave Brute'||isBoss){
+  for(const sx of [-.55,.55]){
+   const horn=new THREE.Mesh(
+    new THREE.ConeGeometry(.16,.65,7),stoneDark
+   );
+   horn.position.set(sx,isBoss?3.15:2.4,0);
+   horn.rotation.z=sx<0?.35:-.35;
+   g.add(horn);
+  }
+ }
+
+ g.traverse(o=>{
+  if(o.isMesh)o.castShadow=true;
+ });
+
+ const enemy={
+  group:g,
+  type,
+  isBoss,
+  hp:isBoss?12:3,
+  maxHP:isBoss?12:3,
+  alive:true,
+  attackWait:1+Math.random(),
+  phase:Math.random()*6,
+  hit:0
+ };
+
+ enemies.push(enemy);
+ return enemy;
+}
+
+// Different monster types
+makeEnemy('Moss Stalker',-5,-8);
+makeEnemy('Cave Brute',7,-13);
+makeEnemy('Ash Wolf',-12,-20);
+makeEnemy('Moss Stalker',15,-23);
+
+const boss=makeEnemy('ANCIENT TITAN',0,-39,true);
+bossbar.style.display='none';
+
+// Controls
+const keys={};
+
+addEventListener('keydown',e=>{
+ keys[e.key.toLowerCase()]=true;
+});
+
+addEventListener('keyup',e=>{
+ keys[e.key.toLowerCase()]=false;
+});
+
+let joy={x:0,y:0,active:false};
+const stick=document.querySelector('#stick');
+const nub=document.querySelector('#nub');
+
+function setJoy(e){
+ const r=stick.getBoundingClientRect();
+ const cx=r.left+r.width/2;
+ const cy=r.top+r.height/2;
+
+ let dx=e.clientX-cx;
+ let dy=e.clientY-cy;
+ let l=Math.hypot(dx,dy);
+ const max=42;
+
+ if(l>max){
+  dx=dx/l*max;
+  dy=dy/l*max;
+ }
+
+ joy.x=dx/max;
+ joy.y=dy/max;
+ nub.style.transform=`translate(${dx}px,${dy}px)`;
+}
+
+stick.addEventListener('pointerdown',e=>{
+ joy.active=true;
+ stick.setPointerCapture(e.pointerId);
+ setJoy(e);
+});
+
+stick.addEventListener('pointermove',e=>{
+ if(joy.active)setJoy(e);
+});
+
+function stopJoy(){
+ joy.active=false;
+ joy.x=0;
+ joy.y=0;
+ nub.style.transform='translate(0,0)';
+}
+
+stick.addEventListener('pointerup',stopJoy);
+stick.addEventListener('pointercancel',stopJoy);
+
+// Swipe camera control
+let yaw=0;
+let lookPointer=null;
+let lastLookX=0;
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+ lookPointer=e.pointerId;
+ lastLookX=e.clientX;
+ renderer.domElement.setPointerCapture(e.pointerId);
+});
+
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(lookPointer!==e.pointerId)return;
+
+ const dx=e.clientX-lastLookX;
+ lastLookX=e.clientX;
+ yaw-=dx*.006;
+});
+
+function stopLook(e){
+ if(lookPointer===e.pointerId)lookPointer=null;
+}
+
+renderer.domElement.addEventListener('pointerup',stopLook);
+renderer.domElement.addEventListener('pointercancel',stopLook);
+
+// Sword attack
+function attack(){
+ if(attackCooldown>0||hp<=0)return;
+
+ attackTimer=.48;
+ attackCooldown=.62;
+
+ let hitSomething=false;
+
+ const forward=new THREE.Vector3(
+  Math.sin(player.rotation.y),0,Math.cos(player.rotation.y)
+ );
+
+ for(const e of enemies){
+  if(!e.alive)continue;
+
+  const delta=e.group.position.clone().sub(player.position);
+  const dist=delta.length();
+  delta.y=0;
+  delta.normalize();
+
+  if(dist<3.6&&forward.dot(delta)>.05){
+   e.hp--;
+   e.hit=.22;
+   hitSomething=true;
+
+   if(e.hp<=0){
+    e.alive=false;
+    e.group.visible=false;
+    addGems(e.isBoss?30:5);
+
+    say(e.isBoss?
+     'ANCIENT TITAN DEFEATED! +30 relics':
+     'Monster defeated! +5 relics'
+    );
+
+    if(e.isBoss){
+     missionEl.textContent='MISSION COMPLETE · Ancient Titan defeated';
+     bossfill.style.width='0%';
+    }
+   }else{
+    say(e.isBoss?'Boss hit!':'Monster hit!');
+   }
+
+   if(e.isBoss){
+    bossfill.style.width=(e.hp/e.maxHP*100)+'%';
+   }
+  }
+ }
+
+ if(!hitSomething)say('Face a monster and move closer!');
+}
+
+document.querySelector('#attack').addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ attack();
+});
+
+// Treasure and secret relic interaction
+function interact(){
+ const chestDist=player.position.distanceTo(chest.position);
+ const secretDist=player.position.distanceTo(secretStone.position);
+
+ if(chestDist<3.2&&!treasureOpened){
+  treasureOpened=true;
+  chest.rotation.x=-.55;
+  addGems(15);
+  say('Treasure found! +15 relics');
+  missionEl.textContent='MISSION 03 · Find the hidden relic';
+  missionStep=Math.max(missionStep,2);
+  return;
+ }
+
+ if(secretDist<3.2&&!secretFound){
+  secretFound=true;
+  secretStone.visible=false;
+  addGems(25);
+  say('Secret relic discovered! +25 relics');
+  missionEl.textContent='MISSION COMPLETE · Secret relic recovered';
+  missionStep=3;
+  return;
+ }
+
+ say('No treasure nearby. Explore the ruins!');
+}
+
+interactBtn.addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ interact();
+});
+
+// Main game loop
+let last=performance.now();
+let time=0;
+let playerInvulnerable=0;
+
+function animate(now){
+ requestAnimationFrame(animate);
+
+ const dt=Math.min((now-last)/1000,.04);
+ last=now;
+ time+=dt;
+
+ let ix=joy.x+(keys.d?1:0)-(keys.a?1:0);
+ let iz=joy.y+(keys.s?1:0)-(keys.w?1:0);
+
+ let len=Math.hypot(ix,iz);
+ if(len>1){
+  ix/=len;
+  iz/=len;
+ }
+
+ const moving=len>.08;
+ const speed=4.2;
+
+ if(moving){
+  const forward=new THREE.Vector3(
+   Math.sin(yaw),0,Math.cos(yaw)
+  );
+
+  const right=new THREE.Vector3(
+   forward.z,0,-forward.x
+  );
+
+  player.position.addScaledVector(right,ix*speed*dt);
+  player.position.addScaledVector(forward,iz*speed*dt);
+
+  player.rotation.y=Math.atan2(ix,iz)+yaw;
+ }
+
+ player.position.x=THREE.MathUtils.clamp(
+  player.position.x,-42,42
+ );
+
+ player.position.z=THREE.MathUtils.clamp(
+  player.position.z,-48,42
+ );
+
+ player.position.y=Math.abs(Math.sin(time*9))*
+  (moving?.055:0);
+
+ // Walking animation
+ const swing=moving?Math.sin(time*9)*.62:0;
+
+ if(attackTimer<=0){
+  armL.rotation.x=swing;
+  armR.rotation.x=-swing;
+  armR.rotation.z=0;
+ }
+
+ legL.rotation.x=-swing*.65;
+ legR.rotation.x=swing*.65;
+
+ // Sword slash animation
+ if(attackTimer>0){
+  attackTimer=Math.max(0,attackTimer-dt);
+
+  const p=1-attackTimer/.48;
+
+  armR.rotation.x=-1.8*Math.sin(p*Math.PI);
+  armR.rotation.z=-.25*Math.sin(p*Math.PI);
+  sword.rotation.z=-.18-1.05*Math.sin(p*Math.PI);
+  sword.rotation.x=.2*Math.sin(p*Math.PI);
+ }else{
+  sword.rotation.set(0,0,-.18);
+ }
+
+ attackCooldown=Math.max(0,attackCooldown-dt);
+ playerInvulnerable=Math.max(0,playerInvulnerable-dt);
+
+ // Monster AI
+ for(const e of enemies){
+  if(!e.alive)continue;
+
+  const g=e.group;
+  const dx=player.position.x-g.position.x;
+  const dz=player.position.z-g.position.z;
+  const dist=Math.hypot(dx,dz);
+
+  e.attackWait-=dt;
+  e.phase+=dt*3;
+  g.position.y=Math.sin(time*2+e.phase)*.06;
+
+  if(e.hit>0){
+   e.hit=Math.max(0,e.hit-dt);
+   g.position.x-=dx/(dist||1)*dt*1.8;
+  }
+  else if(dist<15&&dist>1.65){
+   const sp=e.isBoss?1.65:2.0;
+
+   g.position.x+=dx/(dist||1)*sp*dt;
+   g.position.z+=dz/(dist||1)*sp*dt;
+   g.rotation.y=Math.atan2(dx,dz);
+  }
+  else if(dist>=15){
+   g.position.x+=Math.sin(time*.45+e.phase)*.22*dt;
+   g.position.z+=Math.cos(time*.4+e.phase)*.22*dt;
+  }
+
+  // Monster attacks player
+  if(
+   dist<2.25&&
+   e.attackWait<=0&&
+   playerInvulnerable<=0&&
+   hp>0
+  ){
+   const damage=e.isBoss?16:8;
+
+   setHP(hp-damage);
+   playerInvulnerable=.9;
+   e.attackWait=e.isBoss?1.45:1.8;
+
+   say(e.isBoss?
+    'THE TITAN STRIKES YOU!':
+    'A monster hit you!'
+   );
+
+   armL.rotation.x=-.8;
+  }
+ }
+
+ // Boss health bar only when nearby
+ const bossDistance=player.position.distanceTo(
+  boss.group.position
+ );
+
+ bossbar.style.display=
+  boss.alive&&bossDistance<20?'block':'none';
+
+ // OPEN button near treasure or secret relic
+ const nearChest=!treasureOpened&&
+  player.position.distanceTo(chest.position)<3.2;
+
+ const nearSecret=!secretFound&&
+  player.position.distanceTo(secretStone.position)<3.2;
+
+ interactBtn.style.display=
+  (nearChest||nearSecret)?'block':'none';
+
+ // Mission progression
+ if(
+  missionStep===0&&
+  player.position.distanceTo(temple.position)<9
+ ){
+  missionStep=1;
+  missionEl.textContent='MISSION 02 · Search the ancient ruins';
+  say('You found the forgotten temple!');
+ }
+
+ if(
+  missionStep===1&&
+  player.position.distanceTo(chest.position)<8
+ ){
+  missionEl.textContent='MISSION 02 · Find the treasure chest';
+ }
+
+ // Camera follow and look
+ const target=new THREE.Vector3(
+  player.position.x,1.4,player.position.z
+ );
+
+ const camOffset=new THREE.Vector3(0,5.5,9.5);
+ camOffset.applyAxisAngle(
+  new THREE.Vector3(0,1,0),yaw
+ );
+
+ camera.position.lerp(
+  target.clone().add(camOffset),.09
+ );
+
+ camera.lookAt(
+  target.clone().add(new THREE.Vector3(0,.4,-1.5))
+ );
+
  renderer.render(scene,camera);
 }
+
 requestAnimationFrame(animate);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));});
+
+// Screen resize
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+});
 </script>
 </body>
 </html>
