@@ -1,675 +1,197 @@
 <!doctype html>
-
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>LEGENDS OF THE LOST WORLD 3D</title>
+<title>Legends of the Lost World 3D</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a18;font-family:Arial;color:white;touch-action:none}
-#game{position:fixed;inset:0}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a18;font-family:system-ui,Arial;color:#fff;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none}
-#brand{position:absolute;top:12px;left:12px;font-weight:900;font-size:13px;text-shadow:0 2px 5px #000}
-#health{position:absolute;top:12px;right:12px;background:#10231ddd;padding:9px 12px;border-radius:15px;font-size:13px}
-#mission{position:absolute;top:43px;left:12px;background:#10231ddd;padding:9px 12px;border-radius:10px;font-size:11px}
-#message{position:absolute;top:25%;left:50%;transform:translateX(-50%);font-weight:bold;text-shadow:0 2px 6px black;text-align:center;opacity:0}
-#stick{pointer-events:auto;position:absolute;left:22px;bottom:28px;width:112px;height:112px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff88}
-#nub{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;background:#ffffffaa}
-#attack{pointer-events:auto;position:absolute;right:24px;bottom:35px;width:82px;height:82px;border-radius:50%;background:#a64b24;border:2px solid #ffe4a0;color:white;font-weight:bold}
-#sprint{pointer-events:auto;position:absolute;right:28px;bottom:130px;width:65px;height:55px;border-radius:18px;background:#246b4b;border:2px solid #b7ffd2;color:white;font-weight:bold}
-#settings{pointer-events:auto;position:absolute;right:12px;top:76px;background:#10231ddd;color:white;border:1px solid #ffffff66;border-radius:9px;padding:7px;font-size:11px}
-#sound{pointer-events:auto;position:absolute;right:12px;top:112px;background:#10231ddd;color:white;border:1px solid #ffffff66;border-radius:9px;padding:7px;font-size:11px}
-#bossbar{position:absolute;top:78px;left:50%;transform:translateX(-50%);width:55%;height:12px;background:#251717;border:1px solid #fff7;border-radius:10px;display:none;overflow:hidden}
-#bossfill{height:100%;width:100%;background:#b52b25}
-#hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:10px;text-shadow:0 2px 5px black;white-space:nowrap}
+#brand{position:absolute;top:14px;left:14px;font-weight:800;letter-spacing:1px;text-shadow:0 2px 8px #000;font-size:14px}
+#mission{position:absolute;top:44px;left:14px;background:#10231dcc;border:1px solid #b6d2a455;border-radius:10px;padding:9px 12px;font-size:12px}
+#health{position:absolute;top:14px;right:14px;background:#10231dcc;border:1px solid #b6d2a455;border-radius:20px;padding:8px 12px;font-size:13px}
+#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:11px;color:#e6e6d4;background:#10231dbb;padding:7px 12px;border-radius:20px;white-space:nowrap}
+#stick{pointer-events:auto;position:absolute;left:24px;bottom:35px;width:116px;height:116px;border-radius:50%;background:#dcebd322;border:2px solid #e5f0d966;touch-action:none}
+#nub{position:absolute;width:48px;height:48px;left:32px;top:32px;border-radius:50%;background:#dcebd988;border:2px solid #fff9}
+#attack{pointer-events:auto;position:absolute;right:25px;bottom:48px;width:76px;height:76px;border-radius:50%;border:2px solid #ffe7a9;background:#a64b24dd;color:white;font-weight:900;font-size:13px;box-shadow:0 4px 18px #0008}
+#attack:active{transform:scale(.94);background:#d66a2e}
+#sound{pointer-events:auto;position:absolute;right:18px;top:62px;border:1px solid #ffe7a9;border-radius:18px;padding:9px 12px;background:#173b32dd;color:white;font-weight:800}
+#hint{max-width:75vw;overflow:hidden}
+#message{position:absolute;left:50%;top:24%;transform:translateX(-50%);font-size:13px;font-weight:700;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .2s}
+@media(min-width:800px){#stick{width:130px;height:130px}#nub{left:39px;top:39px}}
 </style>
 </head>
 <body>
 <div id="game"></div>
 <div id="hud">
-<div id="brand">LEGENDS OF THE LOST WORLD 3D</div>
-<div id="health">♥ <span id="hp">100</span>　◆ <span id="gems">0</span></div>
-<div id="mission">MISSION 01 · Explore the lost forest</div>
-<div id="bossbar"><div id="bossfill"></div></div>
-<div id="message"></div>
-<select id="settings">
-<option value="low">LOW GRAPHICS</option>
-<option value="medium" selected>MEDIUM GRAPHICS</option>
-<option value="high">HIGH GRAPHICS</option>
-</select>
-<button id="sound">🔇 SOUND OFF</button>
-<div id="stick"><div id="nub"></div></div>
-<button id="sprint">RUN</button>
-<button id="attack">⚔ ATTACK</button>
-<div id="hint">Joystick to move · Hold RUN · Swipe to look · Attack near enemies</div>
-</div><script type="module">
+  <div id="brand">LEGENDS OF THE LOST WORLD 3D</div>
+  <div id="mission">MISSION 01 · Find the forgotten temple</div>
+  <div id="health">♥ <span id="hp">100</span> &nbsp; ◈ <span id="gems">0</span></div>
+  <div id="message">Monster defeated!</div>
+  <div id="stick"><div id="nub"></div></div>
+  <button id="attack">ATTACK</button>
+  <button id="sound">🔇 SOUND OFF</button>
+  <div id="hint">Move with joystick · Tap ATTACK near the guardian</div>
+</div>
+<script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
+const host=document.querySelector('#game');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9bb8b0);
-scene.fog=new THREE.Fog(0x9bb8b0,28,90);
-
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,150);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));
+scene.fog=new THREE.Fog(0x9bb8b0,24,92);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
-renderer.shadowMap.enabled=false;
-document.querySelector('#game').appendChild(renderer.domElement);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+host.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xd9f1ff,0x51402d,2));
-const sun=new THREE.DirectionalLight(0xffe3b5,1.6);
-sun.position.set(-20,35,15);
-scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xd9f1ff,0x4c3825,2.0));
+const sun=new THREE.DirectionalLight(0xffe3b5,2.5);sun.position.set(-18,30,12);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
 
-const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const bark=mat(0x59402d),bark2=mat(0x79553a);
-const greens=[mat(0x315c35),mat(0x477c40),mat(0x6b914b)];
-const pinks=[mat(0xe89bb7),mat(0xf4b8cc),mat(0xc96e98)];
-const stone=mat(0x777b70),darkStone=mat(0x444b49),gold=mat(0xd8ad55,.45);
-const centerMat=mat(0xffd45d);
+const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const groundMat=mat(0x526b43), bark=mat(0x59402d), bark2=mat(0x745239), leaf1=mat(0x315c38),leaf2=mat(0x477447),stone=mat(0x777b70),stoneDark=mat(0x4e554f),gold=mat(0xd8ad55,.45);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
-function box(p,w,h,d,m,x,y,z){
- const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
- o.position.set(x,y,z);p.add(o);return o;
-}
-function sphere(p,r,m,x,y,z,sx=1,sy=1,sz=1){
- const o=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),m);
- o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o;
-}
-function cone(p,r,h,m,x,y,z,rx=0,rz=0){
- const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),m);
- o.position.set(x,y,z);o.rotation.x=rx;o.rotation.z=rz;p.add(o);return o;
-}
-function limb(p,r1,r2,length,m,x,y,z){
- const o=new THREE.Mesh(new THREE.CapsuleGeometry(r1,length,3,7),m);
- o.position.set(x,y,z);p.add(o);return o;
-}
+// Low rolling terrain accents
+for(let i=0;i<45;i++){let x=(Math.random()-.5)*100,z=(Math.random()-.5)*100;
+ const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.25+Math.random()*.65,0),i%3?stone:mat(0x6c8050));
+ rock.position.set(x,.15,z);rock.scale.y=.45;rock.rotation.set(Math.random(),Math.random(),Math.random());rock.castShadow=true;scene.add(rock);}
 
-// WORLD
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),mat(0x526b43));
-ground.rotation.x=-Math.PI/2;scene.add(ground);
-
-function greenTree(x,z,s=1){
+// Natural-looking forest: tapered trunks, layered irregular crowns
+function tree(x,z,s=1){
  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);
- box(g,.5,3,.5,bark,0,1.5,0);
- sphere(g,1.2,greens[0],0,3.5,0,1.2,.9,1.1);
- sphere(g,.85,greens[1],.7,3.3,0,1.1,.9,1);
- sphere(g,.85,greens[2],-.7,3.3,.1,1.1,.9,1);
- sphere(g,.8,greens[1],0,4.1,.2,1,.9,1);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.42,3.7,9),bark);trunk.position.y=1.85;trunk.castShadow=true;g.add(trunk);
+ for(let k=0;k<4;k++){const br=new THREE.Mesh(new THREE.CylinderGeometry(.07,.14,1.8,7),bark2);br.position.set((k-1.5)*.34,2.3,-.12);br.rotation.z=(k-1.5)*-.28; br.rotation.x=.35; br.castShadow=true;g.add(br);}
+ for(let j=0;j<7;j++){let a=j*2.4;let r=.45+Math.random()*.55;
+ const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15+Math.random()*.4,1),j%2?leaf1:leaf2);
+ crown.position.set(Math.cos(a)*r,3.5+Math.random()*1.0,Math.sin(a)*r);crown.scale.set(1.05,.82,1);crown.castShadow=true;g.add(crown);}
  scene.add(g);
 }
-function blossomTree(x,z,s=1){
- const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);
- box(g,.55,3.5,.55,bark,0,1.75,0);
- for(let i=0;i<5;i++){
-  const a=i*Math.PI*2/5;
-  const b=box(g,.18,1.5,.18,bark2,Math.cos(a)*.6,2.6,Math.sin(a)*.6);
-  b.rotation.z=Math.cos(a)*-.5;b.rotation.x=Math.sin(a)*.5;
- }
- const positions=[[0,4,0,1.15],[.8,3.8,0,.8],[-.8,3.8,0,.8],[0,3.8,.8,.8],[0,3.8,-.8,.8],[.5,4.6,.4,.7],[-.5,4.6,-.4,.7]];
- positions.forEach((p,i)=>sphere(g,p[3],pinks[i%3],p[0],p[1],p[2],1.2,.8,1));
- scene.add(g);
-}
-for(let i=0;i<22;i++){
- const a=Math.random()*Math.PI*2,r=12+Math.random()*32;
- greenTree(Math.cos(a)*r,Math.sin(a)*r,.8+Math.random()*.4);
-}
-for(let i=0;i<14;i++){
- const a=Math.random()*Math.PI*2,r=13+Math.random()*34;
- blossomTree(Math.cos(a)*r,Math.sin(a)*r,.8+Math.random()*.4);
-}
-for(let i=0;i<35;i++){
- const g=new THREE.Group(),x=(Math.random()-.5)*70,z=(Math.random()-.5)*70;
- if(Math.hypot(x,z)<6)continue;
- g.position.set(x,0,z);
- box(g,.035,.25,.035,greens[1],0,.12,0);
- sphere(g,.12,pinks[i%3],0,.3,0,1,.7,1);
- sphere(g,.045,centerMat,0,.32,0);
- scene.add(g);
-}
-for(let i=0;i<32;i++){
- const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.3+Math.random()*.55,0),i%3?stone:darkStone);
- r.position.set((Math.random()-.5)*75,.2,(Math.random()-.5)*75);
- r.scale.y=.55;scene.add(r);
-}
-function ruin(x,z,s=1){
- const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);
- box(g,10,.6,8,stone,0,.3,0);
- box(g,9,.3,6,darkStone,0,.75,0);
- for(const px of [-3.5,-1.2,1.2,3.5]){
-  const c=new THREE.Mesh(new THREE.CylinderGeometry(.4,.5,3.8,7),stone);
-  c.position.set(px,2.7,-1);g.add(c);
- }
- box(g,9,.6,1.5,stone,0,4.8,-1);
- const portal=new THREE.Mesh(new THREE.TorusGeometry(1,.1,6,16),gold);
- portal.position.set(0,2.5,-1);g.add(portal);scene.add(g);
-}
-ruin(0,-23,1);ruin(-24,-34,.8);ruin(27,-28,.9);ruin(18,20,.7);
+for(let i=0;i<52;i++){let x=(Math.random()-.5)*78,z=(Math.random()-.5)*78;if(Math.hypot(x,z)>9)tree(x,z,.8+Math.random()*.65);}
 
-// PLAYER
+// Ancient temple ahead
+const temple=new THREE.Group();temple.position.set(0,0,-19);scene.add(temple);
+function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+box(temple,13,.8,8,stone,0,.4,0);box(temple,10,.5,6,stoneDark,0,1.05,0);
+for(let x of [-4.2,-1.4,1.4,4.2]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.48,.58,5,10),stone);c.position.set(x,3.8,-1.5);c.castShadow=true;temple.add(c);box(temple,1.3,.25,1.3,gold,x,6.35,-1.5);}
+box(temple,11,.8,2,stone,0,6.5,-1.5);box(temple,9,.35,1.5,stoneDark,0,7.05,-1.5);
+for(let i=0;i<5;i++){box(temple,1.3,.18,1.3,gold,0,1.5+i*.78,-4.1);}
+const portal=new THREE.Mesh(new THREE.TorusGeometry(1.35,.12,8,24),gold);portal.position.set(0,3.3,-1.4);temple.add(portal);
+
+// Player model
 const player=new THREE.Group();scene.add(player);
-const skin=mat(0xc58f68),cloth=mat(0x344c55),leather=mat(0x60422d),metal=mat(0xb5c1c5,.4);
-const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.35,.65,3,6));
-torso.material=cloth;torso.position.y=1.25;player.add(torso);
-sphere(player,.28,skin,0,2,0);
-sphere(player,.3,leather,0,2.12,-.04,1,.8,1);
-const armL=new THREE.Group(),armR=new THREE.Group();
-armL.position.set(-.43,1.5,0);armR.position.set(.43,1.5,0);
-for(const a of [armL,armR]){
- const limbMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.48,3,5));
- limbMesh.material=skin;limbMesh.position.y=-.25;a.add(limbMesh);player.add(a);
-}
-const legL=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.55,3,5));
-legL.material=leather;
-const legR=legL.clone();
-legL.position.set(-.18,.4,0);legR.position.set(.18,.4,0);
-player.add(legL,legR);
-const sword=new THREE.Group();
-const handle=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.3,6));
-handle.material=leather;handle.position.y=-.1;sword.add(handle);
-const guard=new THREE.Mesh(new THREE.BoxGeometry(.38,.08,.1));
-guard.material=gold;guard.position.y=.08;sword.add(guard);
-const blade=new THREE.Mesh(new THREE.BoxGeometry(.1,.85,.05));
-blade.material=metal;blade.position.y=.52;sword.add(blade);
-sword.position.set(0,-.6,.05);armR.add(sword);
-player.position.set(0,0,5);
+const skin=mat(0xc58f68),cloth=mat(0x344c55),leather=mat(0x60422d),metal=mat(0x9ba6a0,.55);
+const torso= new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,4,8),cloth);torso.position.y=1.35;torso.castShadow=true;player.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.31,12,10),skin);head.position.y=2.12;head.castShadow=true;player.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8,0,Math.PI*2,0,Math.PI*.55),leather);hair.position.y=2.23;player.add(hair);
+const armL=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.58,3,6),skin),armR=armL.clone();armL.position.set(-.52,1.4,0);armR.position.set(.52,1.4,0);player.add(armL,armR);
+const legL=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.62,3,6),leather),legR=legL.clone();legL.position.set(-.22,.48,0);legR.position.set(.22,.48,0);player.add(legL,legR);
+player.position.set(0,0,4);
 
-// SOUND SYSTEM
-let audioCtx=null,soundEnabled=false;
-function unlockAudio(){
- if(!soundEnabled)return;
- try{
-  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-  if(audioCtx.state==='suspended')audioCtx.resume();
- }catch(e){console.log('Audio unavailable',e);}
-}
-function playSound(freq=440,duration=.2,type='sine',volume=.1){
- if(!soundEnabled)return;
- unlockAudio();if(!audioCtx)return;
- const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
- osc.type=type;osc.frequency.setValueAtTime(freq,audioCtx.currentTime);
- gain.gain.setValueAtTime(volume,audioCtx.currentTime);
- gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
- osc.connect(gain);gain.connect(audioCtx.destination);
- osc.start();osc.stop(audioCtx.currentTime+duration);
-}
-function roar(){playSound(95,.65,'sawtooth',.18);setTimeout(()=>playSound(65,.5,'sawtooth',.12),180);}
-function flapSound(){playSound(130,.12,'triangle',.045);}
-function swordSound(){playSound(620,.15,'square',.08);}
-function hitSound(){playSound(180,.2,'sawtooth',.1);}
-document.querySelector('#sound').addEventListener('click',()=>{
- soundEnabled=!soundEnabled;
- document.querySelector('#sound').textContent=soundEnabled?'🔊 SOUND ON':'🔇 SOUND OFF';
- if(soundEnabled){
-  unlockAudio();
-  playSound(600,.3,'sine',.15);
- }
-});
+// Guardian monster
+const monster=new THREE.Group();scene.add(monster);monster.position.set(0,0,-11);
+const mbody=new THREE.Mesh(new THREE.SphereGeometry(.85,14,12),mat(0x526b50));mbody.position.y=1.15;mbody.scale.set(1,1.25,.8);monster.add(mbody);
+const mhead=new THREE.Mesh(new THREE.SphereGeometry(.53,12,10),mat(0x647e58));mhead.position.set(0,2.15,.12);monster.add(mhead);
+const eyeMat=new THREE.MeshStandardMaterial({color:0xffb34c,emissive:0x8b3500,emissiveIntensity:1.4});
+for(let x of [-.2,.2]){let e=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),eyeMat);e.position.set(x,2.2,.58);monster.add(e);}
+for(let x of [-.65,.65]){let horn=new THREE.Mesh(new THREE.ConeGeometry(.18,.8,7),stoneDark);horn.position.set(x,2.72,0);horn.rotation.z=x<0?.35:-.35;monster.add(horn);}
+for(let x of [-.48,.48]){let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.65,3,6),mat(0x394b3b));leg.position.set(x,.38,0);monster.add(leg);}
+monster.traverse(o=>{if(o.isMesh)o.castShadow=true;});
 
-// MONSTERS — IMPROVED DEMON WITH HANDS, FINGERS AND CLAWS
-const enemies=[];
-const demonSkin=mat(0x492b35),demonDark=mat(0x211923),clawMat=mat(0xd5c9b5,.45);
-const demonEye=new THREE.MeshStandardMaterial({color:0xff241c,emissive:0xff0800,emissiveIntensity:2});
+let hp=100,gems=0,monsterHP=3,attackFlash=0;
+const hpEl=document.querySelector('#hp'),gemEl=document.querySelector('#gems'),message=document.querySelector('#message');
+function say(t){message.textContent=t;message.style.opacity=1;clearTimeout(say.timer);say.timer=setTimeout(()=>message.style.opacity=0,1500);}
 
-function makeMonster(name,x,z,color,hp,speed,damage,isDemon=false){
- const g=new THREE.Group();
- const bodyMat=isDemon?demonSkin:mat(color);
- const darkMat=isDemon?demonDark:darkStone;
+// Audio is unlocked by the player's SOUND button (mobile browser requirement).
+let audioCtx=null,soundOn=false;
+function tone(freq=220,duration=.18,type='sine',volume=.12){if(!soundOn)return;try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration);}catch(e){say('Audio unavailable in this browser');}}
+function roar(){tone(85,.55,'sawtooth',.22);setTimeout(()=>tone(58,.5,'sawtooth',.18),120)}
+function flapSound(){tone(115,.12,'triangle',.07)}
+const soundBtn=document.querySelector('#sound');soundBtn.addEventListener('pointerdown',async e=>{e.preventDefault();soundOn=!soundOn;soundBtn.textContent=soundOn?'🔊 SOUND ON':'🔇 SOUND OFF';if(soundOn){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();}catch(e){}tone(660,.25,'sine',.16);say('Sound enabled');}else say('Sound muted');});
 
- // Body and head
- sphere(g,.58,bodyMat,0,1.15,0,1,1.25,.8);
- sphere(g,.39,bodyMat,0,2.05,.08,1,.95,.9);
- if(isDemon){
-  sphere(g,.1,demonEye,-.16,2.12,.43);
-  sphere(g,.1,demonEye,.16,2.12,.43);
-  cone(g,.17,.65,darkMat,-.27,2.62,-.02,0,-.3);
-  cone(g,.17,.65,darkMat,.27,2.62,-.02,0,.3);
-  cone(g,.12,.32,clawMat,0,1.82,.48,Math.PI,0);
- }else{
-  sphere(g,.055,mat(0xffa52b),-.15,2.12,.43);
-  sphere(g,.055,mat(0xffa52b),.15,2.12,.43);
- }
-
- // Long arms with separate hands and five claws on each hand
- const arms=[];
- for(const side of [-1,1]){
-  const arm=new THREE.Group();
-  arm.position.set(side*.48,1.65,0);
-  limb(arm,.17,.15,.65,bodyMat,side*.12,-.34,0);
-  sphere(arm,.19,bodyMat,side*.17,-.72,.02,1,.9,.9);
-  // Fingers spread across the palm
-  for(let f=0;f<5;f++){
-   const spread=(f-2)*.095;
-   const finger=limb(arm,.045,.035,.22,bodyMat,side*.17+spread,-.86,.08);
-   finger.rotation.z=(f-2)*-.13;
-   cone(arm,.045,.19,clawMat,side*.17+spread,-1.04,.13,Math.PI,0);
-  }
-  // Elbow spikes
-  if(isDemon)cone(arm,.12,.35,darkMat,side*.2,-.3,-.12,0,side*.8);
-  g.add(arm);arms.push(arm);
- }
-
- // Two legs and feet with three visible claws each
- const legs=[];
- for(const side of [-1,1]){
-  const leg=new THREE.Group();leg.position.set(side*.27,.65,0);
-  limb(leg,.17,.14,.55,bodyMat,0,-.2,0);
-  sphere(leg,.2,bodyMat,0,-.5,.12,1,.65,1.35);
-  for(let f=0;f<3;f++){
-   const fx=(f-1)*.13;
-   cone(leg,.06,.25,clawMat,fx,-.57,.34,Math.PI,0);
-  }
-  g.add(leg);legs.push(leg);
- }
- g.position.set(x,0,z);scene.add(g);
- enemies.push({name,g,hp,speed,damage,attack:0,alive:true,phase:Math.random()*6,arms,legs,isDemon});
-}
-
-// Regular enemies
-makeMonster('MOSS STALKER',-8,-12,0x526b50,4,2.5,7);
-makeMonster('CAVE BRUTE',12,-17,0x695b49,7,1.8,12);
-makeMonster('ASH WOLF',-18,-25,0x77736d,3,3.7,6);
-makeMonster('FOREST HUNTER',24,-12,0x3f7045,5,3,8);
-makeMonster('RUIN GUARDIAN',-29,10,0x75604b,8,2,13);
-// New demon enemy
-makeMonster('DEMON CLAW',18,-31,0x492b35,12,2.8,16,true);
-
-// DRAGON
-const dragon=new THREE.Group();scene.add(dragon);dragon.position.set(0,5,-13);
-const dragonBody=mat(0x101b24,.5),dragonArmor=mat(0x263b48,.5);
-const wingMat=new THREE.MeshStandardMaterial({color:0x182b39,side:THREE.DoubleSide,roughness:.8});
-const boneMat=mat(0x71838a);
-const eyeMat=new THREE.MeshStandardMaterial({color:0x9cff55,emissive:0x55ff16,emissiveIntensity:2});
-sphere(dragon,1,dragonBody,0,0,0,1.1,.72,1.8);
-sphere(dragon,.4,dragonArmor,0,.1,1.5,.9,.8,1.5);
-sphere(dragon,.5,dragonBody,0,.3,2.35,1.1,.8,1.2);
+// DEMON CLAW: visible palms, five fingers and hooked claws on both hands; clawed feet.
+const demon=new THREE.Group();demon.position.set(17,0,-28);scene.add(demon);
+const demonSkin=mat(0x651d25),demonDark=mat(0x250d16),clawMat=mat(0xd9c8a5,.42),demonEye=new THREE.MeshStandardMaterial({color:0xff271c,emissive:0xff1000,emissiveIntensity:2});
+function demonPart(geo,material,parent,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m;}
+demonPart(new THREE.CapsuleGeometry(.68,.9,5,9),demonSkin,demon,0,1.55,0,1.05,1.15,.8);
+demonPart(new THREE.SphereGeometry(.58,12,10),demonSkin,demon,0,2.85,.08,1.1,1,.9);
+for(const x of [-.23,.23])demonPart(new THREE.SphereGeometry(.09,8,8),demonEye,demon,x,2.94,.57);
+for(const x of [-.38,.38]){const h=demonPart(new THREE.ConeGeometry(.2,.85,7),demonDark,demon,x,3.48,0);h.rotation.z=x<0?.32:-.32;}
+const demonArms=[],demonLegs=[];
 for(const side of [-1,1]){
- sphere(dragon,.13,eyeMat,side*.4,.5,2.7);
- cone(dragon,.13,.55,dragonArmor,side*.4,.85,2.1,0,-side*.5);
-}
-const tail=new THREE.Group();tail.position.set(0,0,-1.4);dragon.add(tail);
-for(let i=0;i<5;i++)sphere(tail,.2-i*.025,dragonBody,0,0,-i*.42,.9,.8,1.7);
-const dragonLegs=[];
-for(const side of [-1,1]){
- for(const front of [true,false]){
-  const leg=new THREE.Group();leg.position.set(side*.7,-.3,front?.8:-.9);dragon.add(leg);
-  sphere(leg,.22,dragonBody,0,-.25,0,.9,1.3,.9);
-  sphere(leg,.2,dragonArmor,0,-.5,.15,1.2,.6,1.2);
-  for(let i=0;i<3;i++)cone(leg,.055,.2,boneMat,(i-1)*.13,-.62,.3,Math.PI,0);
-  dragonLegs.push(leg);
- }
-}
-const wings=[];
-for(const side of [-1,1]){
- const wing=new THREE.Group();wing.position.set(side*.7,.35,0);dragon.add(wing);
- const shape=new THREE.Shape();
- shape.moveTo(0,0);shape.lineTo(side*1,.5);shape.lineTo(side*2.5,1.1);
- shape.lineTo(side*3,1.3);shape.lineTo(side*2.8,.2);shape.lineTo(side*2,-.6);
- shape.lineTo(side*.8,-.5);shape.closePath();
- wing.add(new THREE.Mesh(new THREE.ShapeGeometry(shape),wingMat));
- for(const p of [[1,.5],[2.5,1.1],[3,1.3],[2.8,.2],[2,-.6]]){
-  const end=new THREE.Vector3(side*p[0],p[1],0);
-  const bone=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,end.length(),6),boneMat);
-  bone.position.copy(end.clone().multiplyScalar(.5));
-  bone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.clone().normalize());
-  wing.add(bone);
- }
- wings.push({wing,side});
-}
-const mouthGlow=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),new THREE.MeshBasicMaterial({color:0x42cfff,transparent:true,opacity:0}));
-mouthGlow.position.set(0,.1,2.9);dragon.add(mouthGlow);
-let dragonHP=60,dragonAlive=true,dragonAttack=0,fireCooldown=3;
-let dragonMode='fly',dragonTimer=12;
-const fireballs=[];
-function createFireball(direction){
- const mesh=new THREE.Mesh(new THREE.SphereGeometry(.4,8,6),new THREE.MeshBasicMaterial({color:0x35aaff}));
- mesh.position.copy(dragon.position).add(new THREE.Vector3(0,.3,2.7));scene.add(mesh);
- fireballs.push({mesh,velocity:direction.clone().normalize().multiplyScalar(14),life:3});
+ const arm=new THREE.Group();arm.position.set(side*.72,2.25,0);demon.add(arm);demonArms.push(arm);
+ const upper=demonPart(new THREE.CapsuleGeometry(.19,.65,4,7),demonSkin,arm,0,-.42,0,1,1,.95);upper.rotation.z=-side*.18;
+ demonPart(new THREE.CapsuleGeometry(.22,.24,3,7),demonSkin,arm,0,-.94,.03,1.2,.85,1);
+ // Five separated fingers spread from the palm, each ending in a pointed ivory claw.
+ for(let f=0;f<5;f++){let spread=(f-2)*.115;let startY=-1.02-Math.abs(f-2)*.025;let finger=demonPart(new THREE.CapsuleGeometry(.052,.25,3,5),demonSkin,arm,spread,startY-.13,.08,1,1,.8);finger.rotation.z=-spread*1.7;
+ const tip=demonPart(new THREE.ConeGeometry(.065,.23,6),clawMat,arm,spread*1.35,startY-.34,.13);tip.rotation.x=Math.PI;tip.rotation.z=-spread*1.7;}
+ const leg=new THREE.Group();leg.position.set(side*.36,.82,0);demon.add(leg);demonLegs.push(leg);
+ demonPart(new THREE.CapsuleGeometry(.22,.56,4,7),demonSkin,leg,0,-.28,0);
+ demonPart(new THREE.BoxGeometry(.38,.2,.52),demonDark,leg,0,-.65,.13);
+ for(let c=-1;c<=1;c++){let toe=demonPart(new THREE.ConeGeometry(.09,.3,6),clawMat,leg,c*.13,-.69,.42);toe.rotation.x=Math.PI/2;}
 }
 
-// TREASURES
-const treasures=[];
-function chest(x,z){
- const g=new THREE.Group();
- box(g,1,.55,.7,leather,0,0,0);
- box(g,1.05,.18,.75,gold,0,.35,0);
- box(g,.16,.2,.1,gold,0,.1,.4);
- g.position.set(x,.2,z);scene.add(g);treasures.push({g,found:false});
-}
-chest(7,-26);chest(-19,-39);chest(25,12);
-chest(-30,15);chest(35,-38);chest(32,25);
-const relics=[];
-for(const p of [[-12,-20],[20,-40],[-31,-25],[30,28],[14,34]]){
- const r=new THREE.Mesh(new THREE.OctahedronGeometry(.4),gold);
- r.position.set(p[0],1,p[1]);scene.add(r);relics.push({r,found:false});
-}
+// Dragon with articulated wings and animated fire breath.
+const dragon=new THREE.Group();dragon.position.set(-13,8,-35);scene.add(dragon);
+const dragonMat=mat(0x8d2922),dragonWingMat=new THREE.MeshStandardMaterial({color:0x421b25,side:THREE.DoubleSide,roughness:.75}),fireMat=new THREE.MeshBasicMaterial({color:0xff6a12});
+demonPart(new THREE.CapsuleGeometry(.55,2.1,5,9),dragonMat,dragon,0,0,0,1,.9,1);
+demonPart(new THREE.SphereGeometry(.48,12,10),dragonMat,dragon,0,.15,-1.35,1,1.05,1.2);
+for(const side of [-1,1]){const neck=demonPart(new THREE.CylinderGeometry(.2,.38,1.5,8),dragonMat,dragon,0,.12,-.85);neck.rotation.x=-.6;
+ const wing=new THREE.Group();wing.position.set(side*.35,.35,0);dragon.add(wing);const shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(side*2.8,.7);shape.lineTo(side*2.35,-.45);shape.lineTo(side*1.25,-.2);shape.lineTo(side*.35,-1.05);shape.lineTo(0,0);const wm=new THREE.Mesh(new THREE.ShapeGeometry(shape),dragonWingMat);wm.material.side=THREE.DoubleSide;wing.add(wm);dragon.userData.wings=dragon.userData.wings||[];dragon.userData.wings.push(wing);
+ const horn=demonPart(new THREE.ConeGeometry(.12,.55,6),clawMat,dragon,side*.32,.55,-1.65);horn.rotation.x=-.6;}
+const fire=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),fireMat);fire.position.set(0,-.1,-2.05);fire.visible=false;dragon.add(fire);dragon.userData.fire=fire;
 
-// BEAUTIFUL BUTTERFLIES — WINGS, BODY, ANTENNAE AND SIX LEGS
-const insects=[];
-const butterflyColors=[0xff72bd,0xffd34e,0x65caff,0xc18aff,0xff914d,0x75e6a1];
+// Colorful butterflies: body, head, two antennae, six legs, and four animated wing lobes.
+const butterflies=[];
+function makeButterfly(color,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);const wingMat=new THREE.MeshStandardMaterial({color,side:THREE.DoubleSide,roughness:.42,emissive:color,emissiveIntensity:.12});const dark=mat(0x241d22);
+ demonPart(new THREE.CapsuleGeometry(.035,.32,3,6),dark,g,0,0,0);demonPart(new THREE.SphereGeometry(.065,8,7),dark,g,0,.2,0);
+ for(const side of [-1,1]){for(const dy of [-1,1]){const w=demonPart(new THREE.SphereGeometry(1,12,9),wingMat,g,side*.25,dy*.09,0,.28,dy===1?.34:.23,.035);w.rotation.z=side*(dy===1?-.25:.35);g.userData.wings=g.userData.wings||[];g.userData.wings.push({mesh:w,side,dy});}
+ const a=demonPart(new THREE.CylinderGeometry(.009,.018,.19,5),dark,g,side*.045,.32,-.01);a.rotation.z=side*.4;
+ for(let j=0;j<3;j++){const leg=demonPart(new THREE.CylinderGeometry(.009,.012,.22,5),dark,g,side*(.04+j*.035),-.13,-.025);leg.rotation.z=side*(.5+j*.25);}}
+ scene.add(g);butterflies.push({g,base:new THREE.Vector3(x,y,z),phase:Math.random()*6.28});}
+const colors=[0xff70ad,0xffd34e,0x57c9ff,0xb88cff,0xff8a42,0x74df91];for(let i=0;i<18;i++)makeButterfly(colors[i%colors.length],(Math.random()-.5)*30,1.8+Math.random()*3,(Math.random()-.5)*30);
 
-function makeButterfly(colorValue){
- const g=new THREE.Group();
- const wingColor=new THREE.MeshStandardMaterial({
-  color:colorValue,roughness:.45,side:THREE.DoubleSide,
-  emissive:colorValue,emissiveIntensity:.08
- });
- const darkBody=mat(0x29232d);
- const detailMat=mat(0xffe9f5);
+// Tiny glowing fireflies drifting around the forest.
+const fireflies=[];const glowMat=new THREE.MeshBasicMaterial({color:0xffef91});for(let i=0;i<38;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.045,6,6),glowMat);f.position.set((Math.random()-.5)*55,.5+Math.random()*4,(Math.random()-.5)*55);scene.add(f);fireflies.push({f,phase:Math.random()*6.28});}
 
- // Slim butterfly body
- sphere(g,.045,darkBody,0,0,0,.8,1,3.8);
- sphere(g,.075,darkBody,0,.09,.12,1,1,1.1);
- sphere(g,.105,darkBody,0,.16,.2,1,1,1);
-
- // Curved antennae
- for(const side of [-1,1]){
-  const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.008,.012,.23,5),darkBody);
-  antenna.position.set(side*.055,.31,.23);
-  antenna.rotation.z=side*-.32;
-  g.add(antenna);
-  sphere(g,.025,detailMat,side*.09,.42,.23);
- }
-
- // Four wings: upper and lower wings on both sides
- const wingGroups=[];
- for(const side of [-1,1]){
-  const wingGroup=new THREE.Group();
-  wingGroup.position.set(side*.025,.08,0);
-  g.add(wingGroup);
-
-  const upper=new THREE.Group();
-  upper.position.set(side*.035,.05,0);
-  const upperWing=sphere(upper,.16,wingColor,side*.25,.13,0,1.55,1.15,.16);
-  upperWing.rotation.z=side*-.28;
-  // Rounded outer edge decoration
-  sphere(upper,.035,detailMat,side*.43,.2,.025,1,1,.3);
-  wingGroup.add(upper);
-
-  const lower=new THREE.Group();
-  lower.position.set(side*.035,-.02,0);
-  const lowerWing=sphere(lower,.12,wingColor,side*.22,-.13,0,1.35,1.15,.15);
-  lowerWing.rotation.z=side*.25;
-  sphere(lower,.025,detailMat,side*.34,-.2,.025,1,1,.3);
-  wingGroup.add(lower);
-
-  wingGroups.push({wingGroup,upper,lower,side});
- }
-
- // Six tiny legs, three on each side
- for(const side of [-1,1]){
-  for(let i=0;i<3;i++){
-   const leg=new THREE.Mesh(new THREE.CylinderGeometry(.009,.012,.14,5),darkBody);
-   leg.position.set(side*(.045+i*.012),-.09,-.015+i*.07);
-   leg.rotation.z=side*-.65;
-   g.add(leg);
-  }
- }
- return {g,wingGroups};
-}
-
-for(let i=0;i<14;i++){
- const colorValue=butterflyColors[i%butterflyColors.length];
- const butterfly=makeButterfly(colorValue);
- const x=(Math.random()-.5)*40,z=(Math.random()-.5)*40;
- butterfly.g.position.set(x,1.8+Math.random()*2,z);
- scene.add(butterfly.g);
- insects.push({
-  ...butterfly,phase:Math.random()*6,
-  speed:.8+Math.random()*.7,homeX:x,homeZ:z
- });
-}
-
-// HUD AND CONTROLS
-let hp=100,gems=0,yaw=0,pitch=0,attackTime=0,walkTime=0,gameOver=false;
-const hpEl=document.querySelector('#hp'),gemsEl=document.querySelector('#gems');
-const message=document.querySelector('#message');
-const bossbar=document.querySelector('#bossbar'),bossfill=document.querySelector('#bossfill');
-const mission=document.querySelector('#mission');
-function say(t){
- message.textContent=t;message.style.opacity=1;
- clearTimeout(say.timer);say.timer=setTimeout(()=>message.style.opacity=0,1600);
-}
-function updateHUD(){hpEl.textContent=Math.max(0,Math.floor(hp));gemsEl.textContent=gems;}
-function damagePlayer(n){
- if(gameOver)return;
- hp-=n;hitSound();updateHUD();
- if(hp<=0){hp=0;gameOver=true;say('YOU HAVE FALLEN · REFRESH TO RESTART');}
-}
-let joy={x:0,y:0,active:false};
-const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');
-function setJoy(e){
- const r=stick.getBoundingClientRect();
- let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
- const l=Math.hypot(dx,dy),max=40;
- if(l>max){dx=dx/l*max;dy=dy/l*max;}
- joy.x=dx/max;joy.y=dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`;
-}
-stick.addEventListener('pointerdown',e=>{joy.active=true;stick.setPointerCapture(e.pointerId);setJoy(e);});
-stick.addEventListener('pointermove',e=>{if(joy.active)setJoy(e);});
-function stopJoy(){joy.active=false;joy.x=joy.y=0;nub.style.transform='translate(0,0)';}
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let joy={x:0,y:0,active:false};const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');
+function setJoy(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),max=42;if(l>max){dx=dx/l*max;dy=dy/l*max;}joy.x=dx/max;joy.y=dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`;}
+stick.addEventListener('pointerdown',e=>{joy.active=true;stick.setPointerCapture(e.pointerId);setJoy(e)});
+stick.addEventListener('pointermove',e=>{if(joy.active)setJoy(e)});
+function stopJoy(){joy.active=false;joy.x=joy.y=0;nub.style.transform='translate(0,0)'}
 stick.addEventListener('pointerup',stopJoy);stick.addEventListener('pointercancel',stopJoy);
-let running=false;
-const sprint=document.querySelector('#sprint');
-sprint.addEventListener('pointerdown',e=>{e.preventDefault();running=true;sprint.setPointerCapture(e.pointerId);});
-sprint.addEventListener('pointerup',()=>running=false);
-sprint.addEventListener('pointercancel',()=>running=false);
-let looking=false,lastX=0,lastY=0;
-renderer.domElement.addEventListener('pointerdown',e=>{looking=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
-renderer.domElement.addEventListener('pointermove',e=>{
- if(!looking)return;
- const dx=e.clientX-lastX,dy=e.clientY-lastY;
- yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch+dy*.003,-.25,.55);
- lastX=e.clientX;lastY=e.clientY;
-});
-renderer.domElement.addEventListener('pointerup',()=>looking=false);
-renderer.domElement.addEventListener('pointercancel',()=>looking=false);
-const keys={};
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Shift')running=true;});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')running=false;});
 
-// GRAPHICS
-document.querySelector('#settings').addEventListener('change',e=>{
- const mode=e.target.value;
- renderer.setPixelRatio(Math.min(devicePixelRatio,mode==='low'?.8:mode==='medium'?1.1:1.35));
- scene.fog.far=mode==='low'?65:mode==='medium'?90:110;
- renderer.setSize(innerWidth,innerHeight);say(mode.toUpperCase()+' GRAPHICS');
-});
+let demonHP=12;function attack(){tone(260,.12,'square',.1);if(player.position.distanceTo(demon.position)<4.8&&demonHP>0){demonHP--;demon.rotation.y+=.25;tone(95,.18,'sawtooth',.18);say('Demon hit! '+demonHP+' HP');if(demonHP<=0){demon.visible=false;gems+=20;gemEl.textContent=gems;say('Demon defeated! +20 relics');}}else if(player.position.distanceTo(monster.position)<4.2&&monsterHP>0){monsterHP--;tone(130,.16,'triangle',.16);if(monsterHP<=0){monster.visible=false;gems+=5;gemEl.textContent=gems;say('Guardian defeated! +5 relics');document.querySelector('#mission').textContent='MISSION COMPLETE · Temple discovered';}else say('Hit! Guardian weakened');}else say('Move closer to a monster');}
+document.querySelector('#attack').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
 
-// SWORD ATTACK
-function attack(){
- if(gameOver||attackTime>0)return;
- swordSound();attackTime=.55;
- let target=null,best=4.8;
- for(const e of enemies){
-  if(!e.alive)continue;
-  const d=player.position.distanceTo(e.g.position);
-  if(d<best){best=d;target=e;}
- }
- if(target){
-  target.hp-=2;
-  const push=new THREE.Vector3(target.g.position.x-player.position.x,0,target.g.position.z-player.position.z).normalize();
-  target.g.position.addScaledVector(push,1);
-  say('SWORD HIT · '+target.name);
-  if(target.hp<=0){
-   target.alive=false;target.g.visible=false;gems+=5;updateHUD();
-   say(target.name+' DEFEATED · +5 RELICS');
-  }
-  return;
- }
- if(dragonAlive&&player.position.distanceTo(new THREE.Vector3(dragon.position.x,0,dragon.position.z))<8){
-  dragonHP-=3;say('DRAGON HIT!');
-  if(dragonHP<=0){
-   dragonHP=0;dragonAlive=false;dragon.visible=false;gems+=100;updateHUD();
-   say('DRAGON DEFEATED · +100 RELICS');mission.textContent='MISSION COMPLETE · Dragon defeated!';
-  }
- }else say('NO ENEMY NEARBY');
-}
-document.querySelector('#attack').addEventListener('pointerdown',e=>{e.preventDefault();attack();});
-
-// MAIN LOOP
-let last=performance.now();
-function animate(now){
- requestAnimationFrame(animate);
- const dt=Math.min((now-last)/1000,.033);last=now;
- const t=now*.001;
-
- if(!gameOver){
-  let ix=joy.x+(keys.d?1:0)-(keys.a?1:0);
-  let iz=joy.y+(keys.s?1:0)-(keys.w?1:0);
-  const len=Math.hypot(ix,iz);
-  if(len>1){ix/=len;iz/=len;}
-  const moving=len>.08,speed=running?10:6.5;
-  if(moving){
-   const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
-   const right=new THREE.Vector3(forward.z,0,-forward.x);
-   player.position.addScaledVector(right,ix*speed*dt);
-   player.position.addScaledVector(forward,iz*speed*dt);
-   player.rotation.y=Math.atan2(ix,iz)+yaw;walkTime+=dt*(running?14:10);
-  }
-  player.position.x=THREE.MathUtils.clamp(player.position.x,-43,43);
-  player.position.z=THREE.MathUtils.clamp(player.position.z,-48,48);
-  player.position.y=moving?Math.abs(Math.sin(walkTime))*.04:0;
-  legL.rotation.x=moving?Math.sin(walkTime)*.7:0;
-  legR.rotation.x=moving?-Math.sin(walkTime)*.7:0;
-  armL.rotation.x=moving?-Math.sin(walkTime)*.4:0;
-  if(attackTime>0){
-   attackTime-=dt;
-   const swing=(.55-attackTime)/.55*Math.PI;
-   armR.rotation.x=-Math.sin(swing)*1.8;armR.rotation.z=-Math.sin(swing)*.65;
-  }else{armR.rotation.x=0;armR.rotation.z=0;}
-
-  // MONSTER AI
-  for(const e of enemies){
-   if(!e.alive)continue;
-   const dx=player.position.x-e.g.position.x,dz=player.position.z-e.g.position.z;
-   const d=Math.hypot(dx,dz);e.phase+=dt*5;
-   if(d<20){
-    if(d>1.8){e.g.position.x+=(dx/d)*e.speed*dt;e.g.position.z+=(dz/d)*e.speed*dt;}
-    e.g.rotation.y=Math.atan2(dx,dz);e.g.position.y=Math.abs(Math.sin(e.phase))*.06;
-    if(e.isDemon){
-     e.arms.forEach((a,i)=>{
-      a.rotation.x=Math.sin(e.phase*1.4+i*.8)*.25;
-      if(d<3)a.rotation.x=-.7+Math.sin(e.phase*4+i)*.3;
-     });
-     e.legs.forEach((l,i)=>l.rotation.x=Math.sin(e.phase*2+i*Math.PI)*.35);
-    }
-    if(d<2.3){e.attack-=dt;if(e.attack<=0){damagePlayer(e.damage);e.attack=1.5;say(e.name+' ATTACKED YOU!');}}
-   }else{
-    e.g.position.x+=Math.sin(t*.6+e.phase)*.2*dt;
-    e.g.position.z+=Math.cos(t*.6+e.phase)*.2*dt;
-   }
-  }
-
-  // DRAGON AI
-  if(dragonAlive){
-   const dx=player.position.x-dragon.position.x,dz=player.position.z-dragon.position.z;
-   const d=Math.hypot(dx,dz);
-   fireCooldown-=dt;dragonAttack-=dt;dragonTimer-=dt;
-   if(dragonMode==='fly'&&dragonTimer<=0){dragonMode='land';dragonTimer=2.8;say('THE DRAGON IS LANDING!');}
-   else if(dragonMode==='land'&&dragonTimer<=0){dragonMode='walk';dragonTimer=12;say('THE DRAGON HAS LANDED!');roar();}
-   else if(dragonMode==='walk'&&dragonTimer<=0){dragonMode='takeoff';dragonTimer=2.5;say('THE DRAGON IS TAKING OFF!');flapSound();}
-   else if(dragonMode==='takeoff'&&dragonTimer<=0){dragonMode='fly';dragonTimer=14;}
-   const flying=dragonMode==='fly'||dragonMode==='takeoff';
-   const walking=dragonMode==='walk',landing=dragonMode==='land';
-   dragon.rotation.y=Math.atan2(dx,dz);
-   if(landing){
-    dragon.position.x=THREE.MathUtils.damp(dragon.position.x,player.position.x+2,1.5,dt);
-    dragon.position.z=THREE.MathUtils.damp(dragon.position.z,player.position.z-4,1.5,dt);
-    dragon.position.y=THREE.MathUtils.damp(dragon.position.y,1.05,2,dt);
-    wings.forEach(w=>w.wing.rotation.z=THREE.MathUtils.damp(w.wing.rotation.z,w.side*.05,2,dt));
-    dragonLegs.forEach(l=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,0,3,dt));
-   }
-   if(walking){
-    const dist=Math.hypot(dx,dz);
-    if(dist>3.2){dragon.position.x+=(dx/dist)*2.4*dt;dragon.position.z+=(dz/dist)*2.4*dt;}
-    else{dragon.position.x+=Math.cos(t*.8)*.9*dt;dragon.position.z-=Math.sin(t*.8)*.9*dt;}
-    dragon.position.y=THREE.MathUtils.damp(dragon.position.y,1.05,5,dt);
-    dragonLegs.forEach((l,i)=>l.rotation.x=Math.sin(t*5+(i%2)*Math.PI)*.5);
-    wings.forEach(w=>w.wing.rotation.z=THREE.MathUtils.damp(w.wing.rotation.z,w.side*.06,3,dt));
-   }
-   if(flying){
-    const desiredX=player.position.x+Math.sin(t*.8)*3;
-    const desiredZ=player.position.z-7+Math.cos(t*.65)*3;
-    const desiredY=dragonMode==='takeoff'?3.5+Math.sin(t*3)*.5:5+Math.sin(t*1.8)*.6;
-    dragon.position.x=THREE.MathUtils.damp(dragon.position.x,desiredX,2.4,dt);
-    dragon.position.z=THREE.MathUtils.damp(dragon.position.z,desiredZ,2.4,dt);
-    dragon.position.y=THREE.MathUtils.damp(dragon.position.y,desiredY,2.5,dt);
-    wings.forEach(w=>w.wing.rotation.z=w.side*(.12+Math.sin(t*8)*.65));
-    dragonLegs.forEach((l,i)=>l.rotation.x=Math.sin(t*7+i)*.2);
-   }
-   tail.rotation.y=Math.sin(t*2.5)*.3;
-   if(d<3.5&&dragonAttack<=0){damagePlayer(walking?12:17);dragonAttack=2;say('DRAGON ATTACK!');roar();}
-   if(d<28&&fireCooldown<=0){
-    const direction=new THREE.Vector3(player.position.x-dragon.position.x,1-dragon.position.y,player.position.z-dragon.position.z);
-    createFireball(direction);mouthGlow.material.opacity=1;fireCooldown=3;say('BLUE PLASMA BREATH!');roar();
-   }
-   mouthGlow.material.opacity=Math.max(0,mouthGlow.material.opacity-dt*2);
-   bossbar.style.display=d<35?'block':'none';bossfill.style.width=(dragonHP/60*100)+'%';
-  }else bossbar.style.display='none';
-
-  // FIREBALLS
-  for(let i=fireballs.length-1;i>=0;i--){
-   const f=fireballs[i];f.life-=dt;f.mesh.position.addScaledVector(f.velocity,dt);f.mesh.rotation.x+=dt*3;
-   if(f.mesh.position.distanceTo(new THREE.Vector3(player.position.x,1,player.position.z))<1.5){
-    damagePlayer(18);f.life=0;say('BLUE FIRE HIT!');
-   }
-   if(f.life<=0){
-    scene.remove(f.mesh);f.mesh.geometry.dispose();f.mesh.material.dispose();fireballs.splice(i,1);
-   }
-  }
-
-  // TREASURES
-  for(const c of treasures){
-   if(!c.found&&player.position.distanceTo(c.g.position)<2.5){
-    c.found=true;c.g.visible=false;gems+=10;updateHUD();say('TREASURE FOUND · +10 RELICS');
-   }
-  }
-  for(const r of relics){
-   if(!r.found&&player.position.distanceTo(r.r.position)<2.2){
-    r.found=true;r.r.visible=false;gems+=15;updateHUD();say('SECRET RELIC · +15');
-   }
-   if(!r.found)r.r.rotation.y+=dt;
-  }
-
-  // BUTTERFLY FLIGHT AND WING FLAPPING
-  insects.forEach(o=>{
-   const phase=t*o.speed+o.phase;
-   o.g.position.y=1.8+Math.sin(phase*2)*.55;
-   o.g.position.x=o.homeX+Math.sin(phase)*2.5;
-   o.g.position.z=o.homeZ+Math.cos(phase*.8)*2.5;
-   o.g.rotation.y=Math.atan2(Math.cos(phase*.8)*.8,Math.cos(phase));
-   o.wingGroups.forEach(w=>{
-    const flap=Math.sin(phase*12);
-    w.upper.rotation.y=w.side*(.15+flap*.8);
-    w.lower.rotation.y=w.side*(.1-flap*.65);
-   });
-  });
-
-  const collected=treasures.filter(c=>c.found).length;
-  mission.textContent='MISSION · Treasures '+collected+'/6 · Defeat the dragon';
- }
-
- // CAMERA
- const target=new THREE.Vector3(player.position.x,1.5,player.position.z);
- const offset=new THREE.Vector3(0,5.5,10);
- offset.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
- offset.applyAxisAngle(new THREE.Vector3(1,0,0),pitch);
- camera.position.lerp(target.clone().add(offset),.1);
- camera.lookAt(target.clone().add(new THREE.Vector3(0,.3,-1.5)));
+let yaw=0,last=performance.now(),lastRoar=0;
+function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;
+ let ix=joy.x+(keys.d?1:0)-(keys.a?1:0),iz=joy.y+(keys.s?1:0)-(keys.w?1:0);
+ let len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}
+ const moving=len>.08;const speed=4.2;
+ if(moving){const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(forward.z,0,-forward.x);player.position.addScaledVector(right,ix*speed*dt);player.position.addScaledVector(forward,iz*speed*dt);player.rotation.y=Math.atan2(ix,iz)+yaw;}
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-38,38);player.position.z=THREE.MathUtils.clamp(player.position.z,-38,38);
+ const t=now*.001;player.position.y=Math.abs(Math.sin(t*9))*(moving?.055:0);
+ monster.position.y=monster.visible?Math.sin(t*2)*.08:0;
+ if(soundOn&&player.position.distanceTo(demon.position)<7&&now-lastRoar>4500){roar();lastRoar=now;}
+ // Creature animation and ambient movement.
+ demon.position.y=Math.sin(t*3)*.07;demon.rotation.y+=dt*.18;demonArms.forEach((a,i)=>{a.rotation.x=Math.sin(t*4+i)*.22;a.rotation.z=(i===0?-.08:.08)+Math.sin(t*3+i)*.08;});demonLegs.forEach((l,i)=>l.rotation.x=Math.sin(t*4+i*Math.PI)*.18);
+ dragon.position.x=-13+Math.sin(t*.32)*7;dragon.position.y=7.5+Math.sin(t*1.1)*1.4;dragon.position.z=-35+Math.cos(t*.22)*3;dragon.rotation.z=Math.sin(t*1.1)*.08;(dragon.userData.wings||[]).forEach((w,i)=>{w.rotation.z=(i===0?-.1:.1)+Math.sin(t*5)*.48;});fire.visible=soundOn&&Math.sin(t*1.7)>.82;if(fire.visible&&Math.random()<.18){roar();tone(75,.3,'sawtooth',.12);}
+ butterflies.forEach((b,i)=>{const q=t*1.15+b.phase;b.g.position.set(b.base.x+Math.sin(q)*1.5,b.base.y+Math.sin(q*2)*.45,b.base.z+Math.cos(q)*1.2);b.g.rotation.y=Math.sin(q)*.65;b.g.userData.wings.forEach(w=>w.mesh.rotation.y=w.side*Math.sin(t*17+b.phase)*.8);});
+ fireflies.forEach(o=>{o.f.position.y=.6+Math.sin(t*2+o.phase)*.5;o.f.position.x+=Math.sin(t+o.phase)*dt*.12;});
+ const target=new THREE.Vector3(player.position.x,1.4,player.position.z);
+ const camOffset=new THREE.Vector3(0,5.5,9.5);camOffset.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+ camera.position.lerp(target.clone().add(camOffset),.09);camera.lookAt(target.clone().add(new THREE.Vector3(0,.4,-1.5)));
  renderer.render(scene,camera);
 }
-
 requestAnimationFrame(animate);
-addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));
-});
-updateHUD();
-</script></body>
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));});
+</script>
+</body>
 </html>
