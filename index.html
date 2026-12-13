@@ -12,12 +12,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a18;fon
 #brand{position:absolute;top:12px;left:12px;font-weight:900;font-size:13px;text-shadow:0 2px 5px #000}
 #health{position:absolute;top:12px;right:12px;background:#10231ddd;padding:9px 12px;border-radius:15px;font-size:13px}
 #mission{position:absolute;top:43px;left:12px;background:#10231ddd;padding:9px 12px;border-radius:10px;font-size:11px}
-#message{position:absolute;top:25%;left:50%;transform:translateX(-50%);font-weight:bold;text-shadow:0 2px 6px black;text-align:center;opacity:0;transition:.2s}
+#message{position:absolute;top:25%;left:50%;transform:translateX(-50%);font-weight:bold;text-shadow:0 2px 6px black;text-align:center;opacity:0}
 #stick{pointer-events:auto;position:absolute;left:22px;bottom:28px;width:112px;height:112px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff88}
 #nub{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;background:#ffffffaa}
 #attack{pointer-events:auto;position:absolute;right:24px;bottom:35px;width:82px;height:82px;border-radius:50%;background:#a64b24;border:2px solid #ffe4a0;color:white;font-weight:bold}
 #sprint{pointer-events:auto;position:absolute;right:28px;bottom:130px;width:65px;height:55px;border-radius:18px;background:#246b4b;border:2px solid #b7ffd2;color:white;font-weight:bold}
 #settings{pointer-events:auto;position:absolute;right:12px;top:76px;background:#10231ddd;color:white;border:1px solid #ffffff66;border-radius:9px;padding:7px;font-size:11px}
+#sound{pointer-events:auto;position:absolute;right:12px;top:112px;background:#10231ddd;color:white;border:1px solid #ffffff66;border-radius:9px;padding:7px;font-size:11px}
 #bossbar{position:absolute;top:78px;left:50%;transform:translateX(-50%);width:55%;height:12px;background:#251717;border:1px solid #fff7;border-radius:10px;display:none;overflow:hidden}
 #bossfill{height:100%;width:100%;background:#b52b25}
 #hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:10px;text-shadow:0 2px 5px black;white-space:nowrap}
@@ -26,109 +27,34 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a18;fon
 <body>
 <div id="game"></div>
 <div id="hud">
- <div id="brand">LEGENDS OF THE LOST WORLD 3D</div>
- <div id="health">♥ <span id="hp">100</span>　◆ <span id="gems">0</span></div>
- <div id="mission">MISSION 01 · Explore the lost forest</div>
- <div id="bossbar"><div id="bossfill"></div></div>
- <div id="message"></div>
- <select id="settings">
-  <option value="low">LOW GRAPHICS</option>
-  <option value="medium" selected>MEDIUM GRAPHICS</option>
-  <option value="high">HIGH GRAPHICS</option>
- </select>
- <div id="stick"><div id="nub"></div></div>
- <button id="sprint">RUN</button>
- <button id="attack">⚔ ATTACK</button>
- <div id="hint">Joystick to move · Hold RUN · Swipe to look · Attack near enemies</div>
+<div id="brand">LEGENDS OF THE LOST WORLD 3D</div>
+<div id="health">♥ <span id="hp">100</span>　◆ <span id="gems">0</span></div>
+<div id="mission">MISSION 01 · Explore the lost forest</div>
+<div id="bossbar"><div id="bossfill"></div></div>
+<div id="message"></div>
+<select id="settings">
+<option value="low">LOW GRAPHICS</option>
+<option value="medium" selected>MEDIUM GRAPHICS</option>
+<option value="high">HIGH GRAPHICS</option>
+</select>
+<button id="sound">🔊 SOUND ON</button>
+<div id="stick"><div id="nub"></div></div>
+<button id="sprint">RUN</button>
+<button id="attack">⚔ ATTACK</button>
+<div id="hint">Joystick to move · Hold RUN · Swipe to look · Attack near enemies</div>
 </div>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-// AUDIO - GENERATED SOUND EFFECTS
-let audioCtx=null,masterGain=null,lastFlapSound=0;
-
-function unlockAudio(){
- if(!audioCtx){
-  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-  masterGain=audioCtx.createGain();
-  masterGain.gain.value=.35;
-  masterGain.connect(audioCtx.destination);
- }
- if(audioCtx.state==='suspended')audioCtx.resume();
-}
-document.addEventListener('pointerdown',unlockAudio,{once:true});
-
-function sound(type){
- if(!audioCtx||audioCtx.state!=='running')return;
- const now=audioCtx.currentTime;
- const osc=audioCtx.createOscillator();
- const gain=audioCtx.createGain();
- const filter=audioCtx.createBiquadFilter();
- osc.connect(filter);
- filter.connect(gain);
- gain.connect(masterGain);
-
- if(type==='roar'){
-  osc.type='sawtooth';
-  osc.frequency.setValueAtTime(95,now);
-  osc.frequency.exponentialRampToValueAtTime(38,now+.8);
-  filter.type='lowpass';
-  filter.frequency.setValueAtTime(500,now);
-  filter.frequency.exponentialRampToValueAtTime(100,now+.9);
-  gain.gain.setValueAtTime(.001,now);
-  gain.gain.linearRampToValueAtTime(.55,now+.12);
-  gain.gain.exponentialRampToValueAtTime(.001,now+1);
-  osc.start(now);osc.stop(now+1);
- }
- else if(type==='flap'){
-  osc.type='triangle';
-  osc.frequency.setValueAtTime(95,now);
-  osc.frequency.exponentialRampToValueAtTime(48,now+.18);
-  filter.type='lowpass';filter.frequency.value=240;
-  gain.gain.setValueAtTime(.001,now);
-  gain.gain.linearRampToValueAtTime(.11,now+.04);
-  gain.gain.exponentialRampToValueAtTime(.001,now+.22);
-  osc.start(now);osc.stop(now+.23);
- }
- else if(type==='takeoff'||type==='landing'){
-  osc.type='sine';
-  osc.frequency.setValueAtTime(type==='takeoff'?75:120,now);
-  osc.frequency.exponentialRampToValueAtTime(type==='takeoff'?190:45,now+.65);
-  filter.type='lowpass';filter.frequency.value=350;
-  gain.gain.setValueAtTime(.001,now);
-  gain.gain.linearRampToValueAtTime(.3,now+.1);
-  gain.gain.exponentialRampToValueAtTime(.001,now+.7);
-  osc.start(now);osc.stop(now+.72);
- }
- else if(type==='sword'||type==='hit'||type==='treasure'){
-  osc.type=type==='treasure'?'sine':'triangle';
-  osc.frequency.setValueAtTime(type==='treasure'?650:220,now);
-  osc.frequency.exponentialRampToValueAtTime(type==='treasure'?1100:80,now+.18);
-  gain.gain.setValueAtTime(.001,now);
-  gain.gain.linearRampToValueAtTime(.22,now+.015);
-  gain.gain.exponentialRampToValueAtTime(.001,now+.22);
-  osc.start(now);osc.stop(now+.23);
- }
- else if(type==='attack'){
-  osc.type='sawtooth';
-  osc.frequency.setValueAtTime(130,now);
-  osc.frequency.exponentialRampToValueAtTime(55,now+.35);
-  gain.gain.setValueAtTime(.001,now);
-  gain.gain.linearRampToValueAtTime(.3,now+.03);
-  gain.gain.exponentialRampToValueAtTime(.001,now+.4);
-  osc.start(now);osc.stop(now+.42);
- }
-}
-
-// SCENE
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9bb8b0);
 scene.fog=new THREE.Fog(0x9bb8b0,28,90);
+
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,150);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.15;
@@ -199,7 +125,8 @@ for(let i=0;i<35;i++){
  g.position.set(x,0,z);
  box(g,.035,.25,.035,greens[1],0,.12,0);
  sphere(g,.12,pinks[i%3],0,.3,0,1,.7,1);
- sphere(g,.045,centerMat,0,.32,0);scene.add(g);
+ sphere(g,.045,centerMat,0,.32,0);
+ scene.add(g);
 }
 for(let i=0;i<32;i++){
  const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.3+Math.random()*.55,0),i%3?stone:darkStone);
@@ -208,7 +135,8 @@ for(let i=0;i<32;i++){
 }
 function ruin(x,z,s=1){
  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);
- box(g,10,.6,8,stone,0,.3,0);box(g,9,.3,6,darkStone,0,.75,0);
+ box(g,10,.6,8,stone,0,.3,0);
+ box(g,9,.3,6,darkStone,0,.75,0);
  for(const px of [-3.5,-1.2,1.2,3.5]){
   const c=new THREE.Mesh(new THREE.CylinderGeometry(.4,.5,3.8,7),stone);
   c.position.set(px,2.7,-1);g.add(c);
@@ -233,8 +161,10 @@ for(const a of [armL,armR]){
  limb.material=skin;limb.position.y=-.25;a.add(limb);player.add(a);
 }
 const legL=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.55,3,5));
-legL.material=leather;const legR=legL.clone();
-legL.position.set(-.18,.4,0);legR.position.set(.18,.4,0);player.add(legL,legR);
+legL.material=leather;
+const legR=legL.clone();
+legL.position.set(-.18,.4,0);legR.position.set(.18,.4,0);
+player.add(legL,legR);
 const sword=new THREE.Group();
 const handle=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.3,6));
 handle.material=leather;handle.position.y=-.1;sword.add(handle);
@@ -245,11 +175,40 @@ blade.material=metal;blade.position.y=.52;sword.add(blade);
 sword.position.set(0,-.6,.05);armR.add(sword);
 player.position.set(0,0,5);
 
+// SOUND SYSTEM
+let audioCtx=null,soundEnabled=true;
+function unlockAudio(){
+ if(!soundEnabled)return;
+ if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==='suspended')audioCtx.resume();
+}
+function playSound(freq=440,duration=.2,type='sine',volume=.1){
+ if(!soundEnabled)return;
+ unlockAudio();if(!audioCtx)return;
+ const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.type=type;osc.frequency.setValueAtTime(freq,audioCtx.currentTime);
+ gain.gain.setValueAtTime(volume,audioCtx.currentTime);
+ gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+ osc.connect(gain);gain.connect(audioCtx.destination);
+ osc.start();osc.stop(audioCtx.currentTime+duration);
+}
+function roar(){playSound(95,.65,'sawtooth',.18);setTimeout(()=>playSound(65,.5,'sawtooth',.12),180);}
+function flapSound(){playSound(130,.12,'triangle',.045);}
+function swordSound(){playSound(620,.15,'square',.08);}
+function hitSound(){playSound(180,.2,'sawtooth',.1);}
+document.querySelector('#sound').addEventListener('click',()=>{
+ soundEnabled=!soundEnabled;
+ document.querySelector('#sound').textContent=soundEnabled?'🔊 SOUND ON':'🔇 SOUND OFF';
+ if(soundEnabled){unlockAudio();playSound(500,.15);}
+});
+addEventListener('pointerdown',unlockAudio);
+
 // MONSTERS
 const enemies=[];
 function makeMonster(name,x,z,color,hp,speed,damage){
  const g=new THREE.Group(),bodyMat=mat(color);
- sphere(g,.58,bodyMat,0,1,0,1,1.2,.85);sphere(g,.36,bodyMat,0,1.8,.12);
+ sphere(g,.58,bodyMat,0,1,0,1,1.2,.85);
+ sphere(g,.36,bodyMat,0,1.8,.12);
  for(const a of [-.15,.15])sphere(g,.055,mat(0xffa52b),a,1.88,.43);
  for(const a of [-.38,.38]){
   const l=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.48,2,5));
@@ -270,7 +229,6 @@ const dragonBody=mat(0x101b24,.5),dragonArmor=mat(0x263b48,.5);
 const wingMat=new THREE.MeshStandardMaterial({color:0x182b39,side:THREE.DoubleSide,roughness:.8});
 const boneMat=mat(0x71838a);
 const eyeMat=new THREE.MeshStandardMaterial({color:0x9cff55,emissive:0x55ff16,emissiveIntensity:2});
-
 sphere(dragon,1,dragonBody,0,0,0,1.1,.72,1.8);
 sphere(dragon,.4,dragonArmor,0,.1,1.5,.9,.8,1.5);
 sphere(dragon,.5,dragonBody,0,.3,2.35,1.1,.8,1.2);
@@ -280,43 +238,37 @@ for(const side of [-1,1]){
 }
 const tail=new THREE.Group();tail.position.set(0,0,-1.4);dragon.add(tail);
 for(let i=0;i<5;i++)sphere(tail,.2-i*.025,dragonBody,0,0,-i*.42,.9,.8,1.7);
-
-// articulated legs
 const dragonLegs=[];
 for(const side of [-1,1]){
  for(const front of [true,false]){
-  const leg=new THREE.Group();
-  leg.position.set(side*.7,-.3,front?.8:-.9);dragon.add(leg);
+  const leg=new THREE.Group();leg.position.set(side*.7,-.3,front?.8:-.9);dragon.add(leg);
   sphere(leg,.22,dragonBody,0,-.25,0,.9,1.3,.9);
   sphere(leg,.2,dragonArmor,0,-.5,.15,1.2,.6,1.2);
   for(let i=0;i<3;i++)cone(leg,.055,.2,boneMat,(i-1)*.13,-.62,.3,Math.PI,0);
-  dragonLegs.push({leg,side,front});
+  dragonLegs.push(leg);
  }
 }
-
-// wings
 const wings=[];
 for(const side of [-1,1]){
  const wing=new THREE.Group();wing.position.set(side*.7,.35,0);dragon.add(wing);
  const shape=new THREE.Shape();
  shape.moveTo(0,0);shape.lineTo(side*1,.5);shape.lineTo(side*2.5,1.1);
- shape.lineTo(side*3,1.3);shape.lineTo(side*2.8,.2);
- shape.lineTo(side*2,-.6);shape.lineTo(side*.8,-.5);shape.closePath();
+ shape.lineTo(side*3,1.3);shape.lineTo(side*2.8,.2);shape.lineTo(side*2,-.6);
+ shape.lineTo(side*.8,-.5);shape.closePath();
  wing.add(new THREE.Mesh(new THREE.ShapeGeometry(shape),wingMat));
  for(const p of [[1,.5],[2.5,1.1],[3,1.3],[2.8,.2],[2,-.6]]){
-  const end=new THREE.Vector3(side*p[0],p[1],0),v=end.clone();
-  const bone=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,v.length(),6),boneMat);
-  bone.position.copy(v.multiplyScalar(.5));
-  bone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.normalize());
+  const end=new THREE.Vector3(side*p[0],p[1],0);
+  const bone=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,end.length(),6),boneMat);
+  bone.position.copy(end.clone().multiplyScalar(.5));
+  bone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.clone().normalize());
   wing.add(bone);
  }
  wings.push({wing,side});
 }
 const mouthGlow=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),new THREE.MeshBasicMaterial({color:0x42cfff,transparent:true,opacity:0}));
 mouthGlow.position.set(0,.1,2.9);dragon.add(mouthGlow);
-
 let dragonHP=60,dragonAlive=true,dragonAttack=0,fireCooldown=3;
-let dragonMode='fly',dragonTimer=12,dragonFlapClock=0;
+let dragonMode='fly',dragonTimer=12;
 const fireballs=[];
 function createFireball(direction){
  const mesh=new THREE.Mesh(new THREE.SphereGeometry(.4,8,6),new THREE.MeshBasicMaterial({color:0x35aaff}));
@@ -328,69 +280,54 @@ function createFireball(direction){
 const treasures=[];
 function chest(x,z){
  const g=new THREE.Group();
- box(g,1,.55,.7,leather,0,0,0);box(g,1.05,.18,.75,gold,0,.35,0);
- box(g,.16,.2,.1,gold,0,.1,.4);g.position.set(x,.2,z);scene.add(g);
- treasures.push({g,found:false});
+ box(g,1,.55,.7,leather,0,0,0);
+ box(g,1.05,.18,.75,gold,0,.35,0);
+ box(g,.16,.2,.1,gold,0,.1,.4);
+ g.position.set(x,.2,z);scene.add(g);treasures.push({g,found:false});
 }
-chest(7,-26);chest(-19,-39);chest(25,12);chest(-30,15);chest(35,-38);chest(32,25);
+chest(7,-26);chest(-19,-39);chest(25,12);
+chest(-30,15);chest(35,-38);chest(32,25);
 const relics=[];
 for(const p of [[-12,-20],[20,-40],[-31,-25],[30,28],[14,34]]){
  const r=new THREE.Mesh(new THREE.OctahedronGeometry(.4),gold);
  r.position.set(p[0],1,p[1]);scene.add(r);relics.push({r,found:false});
 }
 
-// BUTTERFLIES - ANIMATED WINGS AND NATURAL FLIGHT
+// BUTTERFLIES WITH VISIBLE WINGS
 const insects=[];
-const butterflyColors=[0xff80bb,0xffd15c,0x70caff,0xb78aff,0xff9b65,0x9de77c];
-
-for(let i=0;i<10;i++){
+const butterflyColors=[0xff72bd,0xffd34e,0x65caff,0xc18aff,0xff914d,0x75e6a1];
+for(let i=0;i<14;i++){
  const g=new THREE.Group();
- const color=mat(butterflyColors[i%butterflyColors.length],.55);
- const bodyMat=mat(0x49352c);
- // slim body
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.035,.22,2,5));
- body.material=bodyMat;body.rotation.x=Math.PI/2;g.add(body);
- // head
- sphere(g,.055,bodyMat,0,0,.16);
- // wing pivots
+ const color=mat(butterflyColors[i%butterflyColors.length]);
+ const body=mat(0x29232d);
+ sphere(g,.035,body,0,0,0,1,1,3);
  const left=new THREE.Group(),right=new THREE.Group();
- left.position.set(-.035,0,.015);right.position.set(.035,0,.015);
+ left.position.x=-.045;right.position.x=.045;
+ sphere(left,.12,color,-.09,0,0,1,.35,1.5);
+ sphere(right,.12,color,.09,0,0,1,.35,1.5);
  g.add(left,right);
- // soft rounded wings
- sphere(left,.12,color,-.09,.015,0,1.25,.22,1.55);
- sphere(right,.12,color,.09,.015,0,1.25,.22,1.55);
- // lower wing spots
- sphere(left,.045,centerMat,-.12,.045,-.09,1,.25,1);
- sphere(right,.045,centerMat,.12,.045,-.09,1,.25,1);
- const baseX=(Math.random()-.5)*48;
- const baseZ=(Math.random()-.5)*48;
- const phase=Math.random()*Math.PI*2;
- g.position.set(baseX,2+Math.random()*2,baseZ);
+ const x=(Math.random()-.5)*40,z=(Math.random()-.5)*40;
+ g.position.set(x,1.8+Math.random()*2,z);
  scene.add(g);
- insects.push({
-  g,left,right,phase,baseX,baseZ,
-  radius:1.2+Math.random()*2.5,
-  speed:.45+Math.random()*.5,
-  height:1.8+Math.random()*2
- });
+ insects.push({g,left,right,phase:Math.random()*6,speed:.8+Math.random()*.7,homeX:x,homeZ:z});
 }
 
 // HUD AND CONTROLS
 let hp=100,gems=0,yaw=0,pitch=0,attackTime=0,walkTime=0,gameOver=false;
 const hpEl=document.querySelector('#hp'),gemsEl=document.querySelector('#gems');
-const message=document.querySelector('#message'),bossbar=document.querySelector('#bossbar');
-const bossfill=document.querySelector('#bossfill'),mission=document.querySelector('#mission');
+const message=document.querySelector('#message');
+const bossbar=document.querySelector('#bossbar'),bossfill=document.querySelector('#bossfill');
+const mission=document.querySelector('#mission');
 function say(t){
- message.textContent=t;message.style.opacity=1;clearTimeout(say.timer);
- say.timer=setTimeout(()=>message.style.opacity=0,1600);
+ message.textContent=t;message.style.opacity=1;
+ clearTimeout(say.timer);say.timer=setTimeout(()=>message.style.opacity=0,1600);
 }
 function updateHUD(){hpEl.textContent=Math.max(0,Math.floor(hp));gemsEl.textContent=gems;}
 function damagePlayer(n){
  if(gameOver)return;
- hp-=n;updateHUD();sound('hit');
+ hp-=n;hitSound();updateHUD();
  if(hp<=0){hp=0;gameOver=true;say('YOU HAVE FALLEN · REFRESH TO RESTART');}
 }
-
 let joy={x:0,y:0,active:false};
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');
 function setJoy(e){
@@ -404,18 +341,13 @@ stick.addEventListener('pointerdown',e=>{joy.active=true;stick.setPointerCapture
 stick.addEventListener('pointermove',e=>{if(joy.active)setJoy(e);});
 function stopJoy(){joy.active=false;joy.x=joy.y=0;nub.style.transform='translate(0,0)';}
 stick.addEventListener('pointerup',stopJoy);stick.addEventListener('pointercancel',stopJoy);
-
 let running=false;
 const sprint=document.querySelector('#sprint');
 sprint.addEventListener('pointerdown',e=>{e.preventDefault();running=true;sprint.setPointerCapture(e.pointerId);});
 sprint.addEventListener('pointerup',()=>running=false);
 sprint.addEventListener('pointercancel',()=>running=false);
-
 let looking=false,lastX=0,lastY=0;
-renderer.domElement.addEventListener('pointerdown',e=>{
- looking=true;lastX=e.clientX;lastY=e.clientY;
- renderer.domElement.setPointerCapture(e.pointerId);
-});
+renderer.domElement.addEventListener('pointerdown',e=>{looking=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
 renderer.domElement.addEventListener('pointermove',e=>{
  if(!looking)return;
  const dx=e.clientX-lastX,dy=e.clientY-lastY;
@@ -424,24 +356,22 @@ renderer.domElement.addEventListener('pointermove',e=>{
 });
 renderer.domElement.addEventListener('pointerup',()=>looking=false);
 renderer.domElement.addEventListener('pointercancel',()=>looking=false);
-
 const keys={};
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Shift')running=true;});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')running=false;});
 
-// GRAPHICS SETTINGS
+// GRAPHICS
 document.querySelector('#settings').addEventListener('change',e=>{
  const mode=e.target.value;
- if(mode==='low'){renderer.setPixelRatio(Math.min(devicePixelRatio,.8));scene.fog.far=65;say('LOW GRAPHICS · PERFORMANCE');}
- else if(mode==='medium'){renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));scene.fog.far=90;say('MEDIUM GRAPHICS');}
- else{renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));scene.fog.far=110;say('HIGH GRAPHICS');}
- renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,mode==='low'?.8:mode==='medium'?1.1:1.35));
+ scene.fog.far=mode==='low'?65:mode==='medium'?90:110;
+ renderer.setSize(innerWidth,innerHeight);say(mode.toUpperCase()+' GRAPHICS');
 });
 
 // SWORD ATTACK
 function attack(){
  if(gameOver||attackTime>0)return;
- attackTime=.55;sound('sword');
+ unlockAudio();swordSound();attackTime=.55;
  let target=null,best=4.8;
  for(const e of enemies){
   if(!e.alive)continue;
@@ -451,9 +381,11 @@ function attack(){
  if(target){
   target.hp-=2;
   const push=new THREE.Vector3(target.g.position.x-player.position.x,0,target.g.position.z-player.position.z).normalize();
-  target.g.position.addScaledVector(push,1);say('SWORD HIT · '+target.name);
+  target.g.position.addScaledVector(push,1);
+  say('SWORD HIT · '+target.name);
   if(target.hp<=0){
-   target.alive=false;target.g.visible=false;gems+=5;updateHUD();say(target.name+' DEFEATED · +5 RELICS');
+   target.alive=false;target.g.visible=false;gems+=5;updateHUD();
+   say(target.name+' DEFEATED · +5 RELICS');
   }
   return;
  }
@@ -475,7 +407,6 @@ function animate(now){
  const t=now*.001;
 
  if(!gameOver){
-  // PLAYER MOVEMENT
   let ix=joy.x+(keys.d?1:0)-(keys.a?1:0);
   let iz=joy.y+(keys.s?1:0)-(keys.w?1:0);
   const len=Math.hypot(ix,iz);
@@ -494,9 +425,9 @@ function animate(now){
   legL.rotation.x=moving?Math.sin(walkTime)*.7:0;
   legR.rotation.x=moving?-Math.sin(walkTime)*.7:0;
   armL.rotation.x=moving?-Math.sin(walkTime)*.4:0;
-
   if(attackTime>0){
-   attackTime-=dt;const swing=(.55-attackTime)/.55*Math.PI;
+   attackTime-=dt;
+   const swing=(.55-attackTime)/.55*Math.PI;
    armR.rotation.x=-Math.sin(swing)*1.8;armR.rotation.z=-Math.sin(swing)*.65;
   }else{armR.rotation.x=0;armR.rotation.z=0;}
 
@@ -508,10 +439,7 @@ function animate(now){
    if(d<20){
     if(d>1.8){e.g.position.x+=(dx/d)*e.speed*dt;e.g.position.z+=(dz/d)*e.speed*dt;}
     e.g.rotation.y=Math.atan2(dx,dz);e.g.position.y=Math.abs(Math.sin(e.phase))*.06;
-    if(d<2.3){
-     e.attack-=dt;
-     if(e.attack<=0){damagePlayer(e.damage);e.attack=1.5;say(e.name+' ATTACKED YOU!');}
-    }
+    if(d<2.3){e.attack-=dt;if(e.attack<=0){damagePlayer(e.damage);e.attack=1.5;say(e.name+' ATTACKED YOU!');}}
    }else{
     e.g.position.x+=Math.sin(t*.6+e.phase)*.2*dt;
     e.g.position.z+=Math.cos(t*.6+e.phase)*.2*dt;
@@ -523,56 +451,28 @@ function animate(now){
    const dx=player.position.x-dragon.position.x,dz=player.position.z-dragon.position.z;
    const d=Math.hypot(dx,dz);
    fireCooldown-=dt;dragonAttack-=dt;dragonTimer-=dt;
-
-   if(dragonMode==='fly'&&dragonTimer<=0){
-    dragonMode='land';dragonTimer=2.8;sound('landing');say('THE DRAGON IS LANDING!');
-   }else if(dragonMode==='land'&&dragonTimer<=0){
-    dragonMode='walk';dragonTimer=12;sound('roar');say('THE DRAGON HAS LANDED!');
-   }else if(dragonMode==='walk'&&dragonTimer<=0){
-    dragonMode='takeoff';dragonTimer=2.5;sound('takeoff');sound('roar');say('THE DRAGON IS TAKING OFF!');
-   }else if(dragonMode==='takeoff'&&dragonTimer<=0){
-    dragonMode='fly';dragonTimer=14;
-   }
-
+   if(dragonMode==='fly'&&dragonTimer<=0){dragonMode='land';dragonTimer=2.8;say('THE DRAGON IS LANDING!');}
+   else if(dragonMode==='land'&&dragonTimer<=0){dragonMode='walk';dragonTimer=12;say('THE DRAGON HAS LANDED!');roar();}
+   else if(dragonMode==='walk'&&dragonTimer<=0){dragonMode='takeoff';dragonTimer=2.5;say('THE DRAGON IS TAKING OFF!');flapSound();}
+   else if(dragonMode==='takeoff'&&dragonTimer<=0){dragonMode='fly';dragonTimer=14;}
    const flying=dragonMode==='fly'||dragonMode==='takeoff';
    const walking=dragonMode==='walk',landing=dragonMode==='land';
    dragon.rotation.y=Math.atan2(dx,dz);
-
    if(landing){
     dragon.position.x=THREE.MathUtils.damp(dragon.position.x,player.position.x+2,1.5,dt);
     dragon.position.z=THREE.MathUtils.damp(dragon.position.z,player.position.z-4,1.5,dt);
     dragon.position.y=THREE.MathUtils.damp(dragon.position.y,1.05,2,dt);
     wings.forEach(w=>w.wing.rotation.z=THREE.MathUtils.damp(w.wing.rotation.z,w.side*.05,2,dt));
-    dragonLegs.forEach(o=>o.leg.rotation.x=THREE.MathUtils.damp(o.leg.rotation.x,0,3,dt));
+    dragonLegs.forEach(l=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,0,3,dt));
    }
-
    if(walking){
     const dist=Math.hypot(dx,dz);
-    if(dist>3.2){
-     dragon.position.x+=(dx/dist)*2.4*dt;
-     dragon.position.z+=(dz/dist)*2.4*dt;
-    }else{
-     dragon.position.x+=Math.cos(t*.8)*.9*dt;
-     dragon.position.z-=Math.sin(t*.8)*.9*dt;
-    }
+    if(dist>3.2){dragon.position.x+=(dx/dist)*2.4*dt;dragon.position.z+=(dz/dist)*2.4*dt;}
+    else{dragon.position.x+=Math.cos(t*.8)*.9*dt;dragon.position.z-=Math.sin(t*.8)*.9*dt;}
     dragon.position.y=THREE.MathUtils.damp(dragon.position.y,1.05,5,dt);
-
-    // Natural diagonal four-leg walking gait
-    dragonLegs.forEach(o=>{
-     const offset=(o.side===1?Math.PI:0)+(o.front?0:Math.PI);
-     o.leg.rotation.x=Math.sin(t*5+offset)*.48;
-     o.leg.rotation.z=o.side*.04;
-    });
-    dragon.rotation.z=Math.sin(t*5)*.018;
-    dragon.position.y+=Math.abs(Math.sin(t*5))*.025;
-
-    wings.forEach(w=>{
-     w.wing.rotation.z=THREE.MathUtils.damp(w.wing.rotation.z,w.side*.06,3,dt);
-    });
-   }else{
-    dragon.rotation.z=THREE.MathUtils.damp(dragon.rotation.z,0,3,dt);
+    dragonLegs.forEach((l,i)=>l.rotation.x=Math.sin(t*5+(i%2)*Math.PI)*.5);
+    wings.forEach(w=>w.wing.rotation.z=THREE.MathUtils.damp(w.wing.rotation.z,w.side*.06,3,dt));
    }
-
    if(flying){
     const desiredX=player.position.x+Math.sin(t*.8)*3;
     const desiredZ=player.position.z-7+Math.cos(t*.65)*3;
@@ -580,40 +480,22 @@ function animate(now){
     dragon.position.x=THREE.MathUtils.damp(dragon.position.x,desiredX,2.4,dt);
     dragon.position.z=THREE.MathUtils.damp(dragon.position.z,desiredZ,2.4,dt);
     dragon.position.y=THREE.MathUtils.damp(dragon.position.y,desiredY,2.5,dt);
-    wings.forEach(w=>{w.wing.rotation.z=w.side*(.12+Math.sin(t*8)*.65);});
-    dragonLegs.forEach((o,i)=>o.leg.rotation.x=Math.sin(t*7+i)*.2);
-    dragon.rotation.z=Math.sin(t*2)*.035;
-
-    // Wing flap sound with cooldown
-    dragonFlapClock-=dt;
-    if(dragonFlapClock<=0){
-     sound('flap');dragonFlapClock=.85;
-    }
+    wings.forEach(w=>w.wing.rotation.z=w.side*(.12+Math.sin(t*8)*.65));
+    dragonLegs.forEach((l,i)=>l.rotation.x=Math.sin(t*7+i)*.2);
    }
-
-   // Tail movement and flexible sway
-   tail.rotation.y=Math.sin(t*(walking?3.8:2.5))*(walking?.42:.3);
-   tail.rotation.x=Math.sin(t*2)*.12;
-
-   if(d<3.5&&dragonAttack<=0){
-    damagePlayer(walking?12:17);dragonAttack=2;sound('roar');say('DRAGON ATTACK!');
-   }
-
-   // BLUE PLASMA FIREBALL
+   tail.rotation.y=Math.sin(t*2.5)*.3;
+   if(d<3.5&&dragonAttack<=0){damagePlayer(walking?12:17);dragonAttack=2;say('DRAGON ATTACK!');roar();}
    if(d<28&&fireCooldown<=0){
     const direction=new THREE.Vector3(player.position.x-dragon.position.x,1-dragon.position.y,player.position.z-dragon.position.z);
-    createFireball(direction);mouthGlow.material.opacity=1;fireCooldown=3;sound('attack');
-    say('BLUE PLASMA BREATH!');
+    createFireball(direction);mouthGlow.material.opacity=1;fireCooldown=3;say('BLUE PLASMA BREATH!');roar();
    }
    mouthGlow.material.opacity=Math.max(0,mouthGlow.material.opacity-dt*2);
-   bossbar.style.display=d<35?'block':'none';
-   bossfill.style.width=(dragonHP/60*100)+'%';
-  }else{bossbar.style.display='none';}
+   bossbar.style.display=d<35?'block':'none';bossfill.style.width=(dragonHP/60*100)+'%';
+  }else bossbar.style.display='none';
 
   // FIREBALLS
   for(let i=fireballs.length-1;i>=0;i--){
-   const f=fireballs[i];f.life-=dt;
-   f.mesh.position.addScaledVector(f.velocity,dt);f.mesh.rotation.x+=dt*3;
+   const f=fireballs[i];f.life-=dt;f.mesh.position.addScaledVector(f.velocity,dt);f.mesh.rotation.x+=dt*3;
    if(f.mesh.position.distanceTo(new THREE.Vector3(player.position.x,1,player.position.z))<1.5){
     damagePlayer(18);f.life=0;say('BLUE FIRE HIT!');
    }
@@ -625,14 +507,12 @@ function animate(now){
   // TREASURES
   for(const c of treasures){
    if(!c.found&&player.position.distanceTo(c.g.position)<2.5){
-    c.found=true;c.g.visible=false;gems+=10;updateHUD();sound('treasure');
-    say('TREASURE FOUND · +10 RELICS');
+    c.found=true;c.g.visible=false;gems+=10;updateHUD();say('TREASURE FOUND · +10 RELICS');
    }
   }
   for(const r of relics){
    if(!r.found&&player.position.distanceTo(r.r.position)<2.2){
-    r.found=true;r.r.visible=false;gems+=15;updateHUD();sound('treasure');
-    say('SECRET RELIC · +15');
+    r.found=true;r.r.visible=false;gems+=15;updateHUD();say('SECRET RELIC · +15');
    }
    if(!r.found)r.r.rotation.y+=dt;
   }
@@ -640,15 +520,12 @@ function animate(now){
   // BUTTERFLY FLIGHT AND WING FLAPPING
   insects.forEach(o=>{
    const phase=t*o.speed+o.phase;
-   o.g.position.x=o.baseX+Math.sin(phase)*o.radius;
-   o.g.position.z=o.baseZ+Math.cos(phase*.8)*o.radius;
-   o.g.position.y=o.height+Math.sin(phase*2.2)*.55;
-   o.g.rotation.y=Math.atan2(Math.cos(phase)*o.radius,-Math.sin(phase*.8)*o.radius);
-   const flap=Math.sin(t*15+o.phase)*.8;
-   o.left.rotation.y=flap;
-   o.right.rotation.y=-flap;
-   o.left.rotation.z=-.12;
-   o.right.rotation.z=.12;
+   o.g.position.y=1.8+Math.sin(phase*2)*.55;
+   o.g.position.x=o.homeX+Math.sin(phase)*2.5;
+   o.g.position.z=o.homeZ+Math.cos(phase*.8)*2.5;
+   o.left.rotation.y=Math.sin(phase*12)*.9;
+   o.right.rotation.y=-Math.sin(phase*12)*.9;
+   o.g.rotation.y=Math.sin(phase)*.6;
   });
 
   const collected=treasures.filter(c=>c.found).length;
@@ -669,7 +546,7 @@ requestAnimationFrame(animate);
 addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));
 });
 updateHUD();
 </script>
