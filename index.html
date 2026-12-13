@@ -1,4 +1,5 @@
 <!doctype html>
+
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -37,14 +38,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a18;fon
 <option value="medium" selected>MEDIUM GRAPHICS</option>
 <option value="high">HIGH GRAPHICS</option>
 </select>
-<button id="sound">🔊 SOUND ON</button>
+<button id="sound">🔇 SOUND OFF</button>
 <div id="stick"><div id="nub"></div></div>
 <button id="sprint">RUN</button>
 <button id="attack">⚔ ATTACK</button>
 <div id="hint">Joystick to move · Hold RUN · Swipe to look · Attack near enemies</div>
-</div>
-
-<script type="module">
+</div><script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const scene=new THREE.Scene();
@@ -78,12 +77,16 @@ function box(p,w,h,d,m,x,y,z){
  o.position.set(x,y,z);p.add(o);return o;
 }
 function sphere(p,r,m,x,y,z,sx=1,sy=1,sz=1){
- const o=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),m);
+ const o=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),m);
  o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o;
 }
 function cone(p,r,h,m,x,y,z,rx=0,rz=0){
- const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,6),m);
+ const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),m);
  o.position.set(x,y,z);o.rotation.x=rx;o.rotation.z=rz;p.add(o);return o;
+}
+function limb(p,r1,r2,length,m,x,y,z){
+ const o=new THREE.Mesh(new THREE.CapsuleGeometry(r1,length,3,7),m);
+ o.position.set(x,y,z);p.add(o);return o;
 }
 
 // WORLD
@@ -157,8 +160,8 @@ sphere(player,.3,leather,0,2.12,-.04,1,.8,1);
 const armL=new THREE.Group(),armR=new THREE.Group();
 armL.position.set(-.43,1.5,0);armR.position.set(.43,1.5,0);
 for(const a of [armL,armR]){
- const limb=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.48,3,5));
- limb.material=skin;limb.position.y=-.25;a.add(limb);player.add(a);
+ const limbMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.48,3,5));
+ limbMesh.material=skin;limbMesh.position.y=-.25;a.add(limbMesh);player.add(a);
 }
 const legL=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.55,3,5));
 legL.material=leather;
@@ -176,11 +179,13 @@ sword.position.set(0,-.6,.05);armR.add(sword);
 player.position.set(0,0,5);
 
 // SOUND SYSTEM
-let audioCtx=null,soundEnabled=true;
+let audioCtx=null,soundEnabled=false;
 function unlockAudio(){
  if(!soundEnabled)return;
- if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
- if(audioCtx.state==='suspended')audioCtx.resume();
+ try{
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+ }catch(e){console.log('Audio unavailable',e);}
 }
 function playSound(freq=440,duration=.2,type='sine',volume=.1){
  if(!soundEnabled)return;
@@ -199,29 +204,79 @@ function hitSound(){playSound(180,.2,'sawtooth',.1);}
 document.querySelector('#sound').addEventListener('click',()=>{
  soundEnabled=!soundEnabled;
  document.querySelector('#sound').textContent=soundEnabled?'🔊 SOUND ON':'🔇 SOUND OFF';
- if(soundEnabled){unlockAudio();playSound(500,.15);}
+ if(soundEnabled){
+  unlockAudio();
+  playSound(600,.3,'sine',.15);
+ }
 });
-addEventListener('pointerdown',unlockAudio);
 
-// MONSTERS
+// MONSTERS — IMPROVED DEMON WITH HANDS, FINGERS AND CLAWS
 const enemies=[];
-function makeMonster(name,x,z,color,hp,speed,damage){
- const g=new THREE.Group(),bodyMat=mat(color);
- sphere(g,.58,bodyMat,0,1,0,1,1.2,.85);
- sphere(g,.36,bodyMat,0,1.8,.12);
- for(const a of [-.15,.15])sphere(g,.055,mat(0xffa52b),a,1.88,.43);
- for(const a of [-.38,.38]){
-  const l=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.48,2,5));
-  l.material=darkStone;l.position.set(a,.32,0);g.add(l);
+const demonSkin=mat(0x492b35),demonDark=mat(0x211923),clawMat=mat(0xd5c9b5,.45);
+const demonEye=new THREE.MeshStandardMaterial({color:0xff241c,emissive:0xff0800,emissiveIntensity:2});
+
+function makeMonster(name,x,z,color,hp,speed,damage,isDemon=false){
+ const g=new THREE.Group();
+ const bodyMat=isDemon?demonSkin:mat(color);
+ const darkMat=isDemon?demonDark:darkStone;
+
+ // Body and head
+ sphere(g,.58,bodyMat,0,1.15,0,1,1.25,.8);
+ sphere(g,.39,bodyMat,0,2.05,.08,1,.95,.9);
+ if(isDemon){
+  sphere(g,.1,demonEye,-.16,2.12,.43);
+  sphere(g,.1,demonEye,.16,2.12,.43);
+  cone(g,.17,.65,darkMat,-.27,2.62,-.02,0,-.3);
+  cone(g,.17,.65,darkMat,.27,2.62,-.02,0,.3);
+  cone(g,.12,.32,clawMat,0,1.82,.48,Math.PI,0);
+ }else{
+  sphere(g,.055,mat(0xffa52b),-.15,2.12,.43);
+  sphere(g,.055,mat(0xffa52b),.15,2.12,.43);
+ }
+
+ // Long arms with separate hands and five claws on each hand
+ const arms=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();
+  arm.position.set(side*.48,1.65,0);
+  limb(arm,.17,.15,.65,bodyMat,side*.12,-.34,0);
+  sphere(arm,.19,bodyMat,side*.17,-.72,.02,1,.9,.9);
+  // Fingers spread across the palm
+  for(let f=0;f<5;f++){
+   const spread=(f-2)*.095;
+   const finger=limb(arm,.045,.035,.22,bodyMat,side*.17+spread,-.86,.08);
+   finger.rotation.z=(f-2)*-.13;
+   cone(arm,.045,.19,clawMat,side*.17+spread,-1.04,.13,Math.PI,0);
+  }
+  // Elbow spikes
+  if(isDemon)cone(arm,.12,.35,darkMat,side*.2,-.3,-.12,0,side*.8);
+  g.add(arm);arms.push(arm);
+ }
+
+ // Two legs and feet with three visible claws each
+ const legs=[];
+ for(const side of [-1,1]){
+  const leg=new THREE.Group();leg.position.set(side*.27,.65,0);
+  limb(leg,.17,.14,.55,bodyMat,0,-.2,0);
+  sphere(leg,.2,bodyMat,0,-.5,.12,1,.65,1.35);
+  for(let f=0;f<3;f++){
+   const fx=(f-1)*.13;
+   cone(leg,.06,.25,clawMat,fx,-.57,.34,Math.PI,0);
+  }
+  g.add(leg);legs.push(leg);
  }
  g.position.set(x,0,z);scene.add(g);
- enemies.push({name,g,hp,speed,damage,attack:0,alive:true,phase:Math.random()*6});
+ enemies.push({name,g,hp,speed,damage,attack:0,alive:true,phase:Math.random()*6,arms,legs,isDemon});
 }
+
+// Regular enemies
 makeMonster('MOSS STALKER',-8,-12,0x526b50,4,2.5,7);
 makeMonster('CAVE BRUTE',12,-17,0x695b49,7,1.8,12);
 makeMonster('ASH WOLF',-18,-25,0x77736d,3,3.7,6);
 makeMonster('FOREST HUNTER',24,-12,0x3f7045,5,3,8);
 makeMonster('RUIN GUARDIAN',-29,10,0x75604b,8,2,13);
+// New demon enemy
+makeMonster('DEMON CLAW',18,-31,0x492b35,12,2.8,16,true);
 
 // DRAGON
 const dragon=new THREE.Group();scene.add(dragon);dragon.position.set(0,5,-13);
@@ -293,23 +348,80 @@ for(const p of [[-12,-20],[20,-40],[-31,-25],[30,28],[14,34]]){
  r.position.set(p[0],1,p[1]);scene.add(r);relics.push({r,found:false});
 }
 
-// BUTTERFLIES WITH VISIBLE WINGS
+// BEAUTIFUL BUTTERFLIES — WINGS, BODY, ANTENNAE AND SIX LEGS
 const insects=[];
 const butterflyColors=[0xff72bd,0xffd34e,0x65caff,0xc18aff,0xff914d,0x75e6a1];
-for(let i=0;i<14;i++){
+
+function makeButterfly(colorValue){
  const g=new THREE.Group();
- const color=mat(butterflyColors[i%butterflyColors.length]);
- const body=mat(0x29232d);
- sphere(g,.035,body,0,0,0,1,1,3);
- const left=new THREE.Group(),right=new THREE.Group();
- left.position.x=-.045;right.position.x=.045;
- sphere(left,.12,color,-.09,0,0,1,.35,1.5);
- sphere(right,.12,color,.09,0,0,1,.35,1.5);
- g.add(left,right);
+ const wingColor=new THREE.MeshStandardMaterial({
+  color:colorValue,roughness:.45,side:THREE.DoubleSide,
+  emissive:colorValue,emissiveIntensity:.08
+ });
+ const darkBody=mat(0x29232d);
+ const detailMat=mat(0xffe9f5);
+
+ // Slim butterfly body
+ sphere(g,.045,darkBody,0,0,0,.8,1,3.8);
+ sphere(g,.075,darkBody,0,.09,.12,1,1,1.1);
+ sphere(g,.105,darkBody,0,.16,.2,1,1,1);
+
+ // Curved antennae
+ for(const side of [-1,1]){
+  const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.008,.012,.23,5),darkBody);
+  antenna.position.set(side*.055,.31,.23);
+  antenna.rotation.z=side*-.32;
+  g.add(antenna);
+  sphere(g,.025,detailMat,side*.09,.42,.23);
+ }
+
+ // Four wings: upper and lower wings on both sides
+ const wingGroups=[];
+ for(const side of [-1,1]){
+  const wingGroup=new THREE.Group();
+  wingGroup.position.set(side*.025,.08,0);
+  g.add(wingGroup);
+
+  const upper=new THREE.Group();
+  upper.position.set(side*.035,.05,0);
+  const upperWing=sphere(upper,.16,wingColor,side*.25,.13,0,1.55,1.15,.16);
+  upperWing.rotation.z=side*-.28;
+  // Rounded outer edge decoration
+  sphere(upper,.035,detailMat,side*.43,.2,.025,1,1,.3);
+  wingGroup.add(upper);
+
+  const lower=new THREE.Group();
+  lower.position.set(side*.035,-.02,0);
+  const lowerWing=sphere(lower,.12,wingColor,side*.22,-.13,0,1.35,1.15,.15);
+  lowerWing.rotation.z=side*.25;
+  sphere(lower,.025,detailMat,side*.34,-.2,.025,1,1,.3);
+  wingGroup.add(lower);
+
+  wingGroups.push({wingGroup,upper,lower,side});
+ }
+
+ // Six tiny legs, three on each side
+ for(const side of [-1,1]){
+  for(let i=0;i<3;i++){
+   const leg=new THREE.Mesh(new THREE.CylinderGeometry(.009,.012,.14,5),darkBody);
+   leg.position.set(side*(.045+i*.012),-.09,-.015+i*.07);
+   leg.rotation.z=side*-.65;
+   g.add(leg);
+  }
+ }
+ return {g,wingGroups};
+}
+
+for(let i=0;i<14;i++){
+ const colorValue=butterflyColors[i%butterflyColors.length];
+ const butterfly=makeButterfly(colorValue);
  const x=(Math.random()-.5)*40,z=(Math.random()-.5)*40;
- g.position.set(x,1.8+Math.random()*2,z);
- scene.add(g);
- insects.push({g,left,right,phase:Math.random()*6,speed:.8+Math.random()*.7,homeX:x,homeZ:z});
+ butterfly.g.position.set(x,1.8+Math.random()*2,z);
+ scene.add(butterfly.g);
+ insects.push({
+  ...butterfly,phase:Math.random()*6,
+  speed:.8+Math.random()*.7,homeX:x,homeZ:z
+ });
 }
 
 // HUD AND CONTROLS
@@ -371,7 +483,7 @@ document.querySelector('#settings').addEventListener('change',e=>{
 // SWORD ATTACK
 function attack(){
  if(gameOver||attackTime>0)return;
- unlockAudio();swordSound();attackTime=.55;
+ swordSound();attackTime=.55;
  let target=null,best=4.8;
  for(const e of enemies){
   if(!e.alive)continue;
@@ -439,6 +551,13 @@ function animate(now){
    if(d<20){
     if(d>1.8){e.g.position.x+=(dx/d)*e.speed*dt;e.g.position.z+=(dz/d)*e.speed*dt;}
     e.g.rotation.y=Math.atan2(dx,dz);e.g.position.y=Math.abs(Math.sin(e.phase))*.06;
+    if(e.isDemon){
+     e.arms.forEach((a,i)=>{
+      a.rotation.x=Math.sin(e.phase*1.4+i*.8)*.25;
+      if(d<3)a.rotation.x=-.7+Math.sin(e.phase*4+i)*.3;
+     });
+     e.legs.forEach((l,i)=>l.rotation.x=Math.sin(e.phase*2+i*Math.PI)*.35);
+    }
     if(d<2.3){e.attack-=dt;if(e.attack<=0){damagePlayer(e.damage);e.attack=1.5;say(e.name+' ATTACKED YOU!');}}
    }else{
     e.g.position.x+=Math.sin(t*.6+e.phase)*.2*dt;
@@ -523,9 +642,12 @@ function animate(now){
    o.g.position.y=1.8+Math.sin(phase*2)*.55;
    o.g.position.x=o.homeX+Math.sin(phase)*2.5;
    o.g.position.z=o.homeZ+Math.cos(phase*.8)*2.5;
-   o.left.rotation.y=Math.sin(phase*12)*.9;
-   o.right.rotation.y=-Math.sin(phase*12)*.9;
-   o.g.rotation.y=Math.sin(phase)*.6;
+   o.g.rotation.y=Math.atan2(Math.cos(phase*.8)*.8,Math.cos(phase));
+   o.wingGroups.forEach(w=>{
+    const flap=Math.sin(phase*12);
+    w.upper.rotation.y=w.side*(.15+flap*.8);
+    w.lower.rotation.y=w.side*(.1-flap*.65);
+   });
   });
 
   const collected=treasures.filter(c=>c.found).length;
@@ -549,6 +671,5 @@ addEventListener('resize',()=>{
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.1));
 });
 updateHUD();
-</script>
-</body>
+</script></body>
 </html>
