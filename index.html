@@ -1,858 +1,957 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BLOCK WORLD SURVIVAL 3D</title>
-
+<title>Legends of the Lost World 3D</title>
 <style>
 *{box-sizing:border-box}
-html,body{
- margin:0;width:100%;height:100%;overflow:hidden;
- background:#87ceeb;font-family:Arial,sans-serif;
- touch-action:none;color:white
-}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a18;font-family:Arial;color:white;touch-action:none}
+#game{position:fixed;inset:0}
 canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none}
-#title{
- position:absolute;top:10px;left:50%;
- transform:translateX(-50%);
- font-size:15px;font-weight:bold;
- text-shadow:2px 2px 3px #000;
- white-space:nowrap
-}
-#info{
- position:absolute;top:36px;left:10px;
- font-size:12px;text-shadow:1px 1px 3px #000
-}
-#hint{
- position:absolute;top:60px;left:50%;
- transform:translateX(-50%);
- font-size:11px;text-shadow:1px 1px 3px black;
- white-space:nowrap
-}
-#cross{
- position:absolute;left:50%;top:50%;
- transform:translate(-50%,-50%);
- font-size:24px;color:white;
- text-shadow:0 0 4px black
-}
-#joy{
- position:absolute;left:22px;bottom:25px;
- width:120px;height:120px;border-radius:50%;
- background:#ffffff35;border:2px solid #ffffff80;
- pointer-events:auto;touch-action:none
-}
-#stick{
- position:absolute;left:35px;top:35px;
- width:50px;height:50px;border-radius:50%;
- background:#ffffffaa;border:2px solid white
-}
-.btn{
- position:absolute;pointer-events:auto;
- touch-action:none;border:2px solid #ffffffaa;
- border-radius:50%;background:#263c2dcc;
- color:white;font-weight:bold;
- display:flex;align-items:center;
- justify-content:center;user-select:none
-}
-#jump{right:22px;bottom:35px;width:65px;height:65px}
-#break{right:100px;bottom:105px;width:60px;height:60px}
-#place{right:22px;bottom:115px;width:60px;height:60px}
-#sprint{right:100px;bottom:30px;width:55px;height:55px;font-size:11px}
-#save{
- position:absolute;right:12px;top:12px;
- border-radius:8px;padding:9px 13px;
- background:#183c27dd;border:2px solid #ffffffaa;
- color:white;font-weight:bold;pointer-events:auto;
- touch-action:manipulation
-}
-#hotbar{
- position:absolute;bottom:8px;left:50%;
- transform:translateX(-50%);
- display:flex;gap:4px;pointer-events:auto
-}
-.slot{
- width:42px;height:42px;
- border:2px solid #ffffff99;
- background:#17251dcc;border-radius:5px;
- display:flex;align-items:center;
- justify-content:center;font-size:10px;
- text-align:center
-}
-.slot.active{
- border:3px solid #ffff55;
- background:#526b35
+#brand{position:absolute;top:10px;left:12px;font-weight:900;font-size:12px;text-shadow:0 2px 8px #000}
+#mission{position:absolute;top:35px;left:12px;background:#10231ddd;border:1px solid #b6d2a455;border-radius:10px;padding:8px;font-size:10px;max-width:220px}
+#health{position:absolute;top:10px;right:12px;background:#10231ddd;border-radius:20px;padding:8px 11px;font-size:12px}
+#stats{position:absolute;top:76px;left:12px;background:#10231dcc;border-radius:9px;padding:7px 9px;font-size:10px;line-height:1.6}
+#extra{position:absolute;top:130px;left:12px;display:flex;gap:5px;pointer-events:auto;flex-wrap:wrap;max-width:65vw}
+.smallbtn{border:1px solid #d9e9c477;border-radius:9px;background:#173b32dd;color:white;padding:8px 10px;font-size:10px;font-weight:800}
+#stick{pointer-events:auto;position:absolute;left:20px;bottom:20px;width:110px;height:110px;border-radius:50%;background:#dcebd322;border:2px solid #e5f0d966}
+#nub{position:absolute;width:46px;height:46px;left:30px;top:30px;border-radius:50%;background:#dcebd988;border:2px solid #fff9}
+#attack{pointer-events:auto;position:absolute;right:20px;bottom:20px;width:75px;height:75px;border-radius:50%;border:2px solid #ffe7a9;background:#a64b24dd;color:white;font-weight:900}
+#sound{pointer-events:auto;position:absolute;right:12px;top:52px;border:1px solid #ffe7a9;border-radius:18px;padding:8px 11px;background:#173b32dd;color:white;font-weight:800;font-size:11px}
+#dodge{position:absolute;top:100px;right:16px;min-width:76px;min-height:40px;pointer-events:auto;background:#9a4929dd;border-color:#ffc18c}
+#open{position:absolute;top:100px;right:102px;min-width:76px;min-height:40px;pointer-events:auto;background:#b18a36dd;border-color:#ffe49a}
+#run{position:absolute;right:22px;bottom:112px;min-width:76px;min-height:44px;pointer-events:auto;background:#26784bdd;border-color:#a8ffc2}
+#hint{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:9px;background:#10231dbb;padding:6px 10px;border-radius:20px;white-space:nowrap}
+#message{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:14px;font-weight:900;text-shadow:0 2px 8px #000;opacity:0;text-align:center;width:90%}
+#hotbar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:3px;pointer-events:auto}
+.slot{border:1px solid #fff8;background:#16251ddd;border-radius:7px;padding:7px 8px;font-size:9px;color:white}
+.slot.active{border:2px solid #ffd35b;background:#72531dcc}
+#bossbar{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:35vw;max-width:210px;background:#241313dd;border:1px solid #ffb0a0;border-radius:12px;padding:5px;text-align:center;font-size:9px;display:none}
+#bossfill{height:7px;background:#d63832;border-radius:8px;width:100%;margin-top:3px}
+#dragonbar{position:absolute;top:42px;left:50%;transform:translateX(-50%);width:35vw;max-width:210px;background:#241313dd;border:1px solid #ffb0a0;border-radius:12px;padding:5px;text-align:center;font-size:9px;display:none}
+#dragonfill{height:7px;background:#32bd65;border-radius:8px;width:100%;margin-top:3px}
+#mapBox{position:absolute;right:12px;top:145px;width:116px;height:116px;border:2px solid #d9e9c4aa;border-radius:12px;background:#10231dcc;overflow:hidden}
+#map{width:100%;height:100%}
+#quest{position:absolute;left:12px;bottom:145px;background:#10231ddd;border:1px solid #d9e9c455;border-radius:9px;padding:8px;font-size:10px;line-height:1.5;max-width:190px}
+#victory{display:none;position:absolute;inset:0;background:#06130deF;pointer-events:auto;align-items:center;justify-content:center;text-align:center;flex-direction:column;padding:25px}
+#victory h1{color:#ffdf76;font-size:30px;text-shadow:0 0 20px #e89d26}
+#victory p{font-size:14px;line-height:1.7}
+#victory button{padding:13px 24px;border:0;border-radius:12px;background:#d8a53c;color:#211607;font-weight:900}
+@media(orientation:landscape){
+ #stick{left:18px;bottom:15px}
+ #attack{right:18px;bottom:15px}
+ #run{right:23px;bottom:100px}
+ #dodge{top:82px;right:16px}
+ #open{top:82px;right:102px}
+ #hotbar{bottom:4px}
+ #quest{bottom:135px}
+ #mapBox{top:135px}
 }
 </style>
 </head>
-
 <body>
-
+<div id="game"></div>
 <div id="hud">
- <div id="title">BLOCK WORLD SURVIVAL 3D</div>
- <div id="info">❤️ 100 | DAYTIME</div>
- <div id="hint">MOVE: joystick • LOOK: swipe right side</div>
- <div id="cross">+</div>
-
- <button id="save">SAVE</button>
-
- <div id="joy"><div id="stick"></div></div>
-
- <div id="jump" class="btn">JUMP</div>
- <div id="break" class="btn">BREAK</div>
- <div id="place" class="btn">PLACE</div>
- <div id="sprint" class="btn">RUN</div>
-
- <div id="hotbar">
-  <div class="slot active" data-type="grass">GRASS</div>
-  <div class="slot" data-type="dirt">DIRT</div>
-  <div class="slot" data-type="stone">STONE</div>
-  <div class="slot" data-type="wood">WOOD</div>
-  <div class="slot" data-type="flower">FLOWER</div>
+ <div id="brand">LEGENDS OF THE LOST WORLD 3D</div>
+ <div id="mission">MISSION 01 · Find the forgotten temple</div>
+ <div id="health">♥ <span id="hp">100</span> &nbsp; ◈ <span id="gems">0</span></div>
+ <div id="stats">⚡ Stamina: <span id="stamina">100</span><br>🛡 Armor: <span id="armor">25</span></div>
+ <div id="extra">
+  <button class="smallbtn" id="block">BLOCK</button>
+  <button class="smallbtn" id="save">SAVE</button>
+  <button class="smallbtn" id="load">LOAD</button>
+  <button class="smallbtn" id="checkpointBtn">CHECKPOINT</button>
  </div>
+ <div id="quest">📜 QUESTS<br><span id="questText">Find the forgotten temple</span></div>
+ <div id="mapBox"><canvas id="map" width="180" height="180"></canvas></div>
+ <div id="bossbar">ANCIENT TITAN<div id="bossfill"></div></div>
+ <div id="dragonbar">ANCIENT DRAGON<div id="dragonfill"></div></div>
+ <button class="smallbtn" id="dodge">DODGE</button>
+ <button class="smallbtn" id="open">OPEN</button>
+ <button class="smallbtn" id="run">RUN</button>
+ <div id="message"></div>
+ <div id="hotbar">
+  <button class="slot active">🗡 Sword</button>
+  <button class="slot">🧪 Potion</button>
+  <button class="slot">🪵 Wood</button>
+  <button class="slot">💎 Relic</button>
+ </div>
+ <div id="stick"><div id="nub"></div></div>
+ <button id="attack">ATTACK</button>
+ <button id="sound">🔇 SOUND OFF</button>
+ <div id="hint">Move · Swipe to look · Run · Dodge · Attack · Open</div>
 </div>
 
-<script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
- }
-}
-</script>
+<div id="victory">
+ <h1 id="victoryTitle">VICTORY!</h1>
+ <p id="victoryText">You conquered the Lost World!</p>
+ <button id="continueBtn">CONTINUE ADVENTURE</button>
+</div>
 
 <script type="module">
-import * as THREE from "three";
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-/* SCENE */
+const host=document.querySelector('#game');
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87ceeb);
-scene.fog=new THREE.Fog(0x87ceeb,35,95);
+scene.background=new THREE.Color(0x9bb8b0);
+scene.fog=new THREE.Fog(0x9bb8b0,24,92);
 
-const camera=new THREE.PerspectiveCamera(
- 75,innerWidth/innerHeight,.1,150
-);
-camera.rotation.order="YXZ";
-
-const renderer=new THREE.WebGLRenderer({
- antialias:true
-});
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-document.body.appendChild(renderer.domElement);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
+host.appendChild(renderer.domElement);
 
-/* LIGHTING */
-const ambient=new THREE.HemisphereLight(
- 0xe5f7ff,0x52603b,1.25
-);
-scene.add(ambient);
-
-const sun=new THREE.DirectionalLight(0xfff1d0,1.7);
-sun.position.set(-25,40,20);
-sun.castShadow=true;
+scene.add(new THREE.HemisphereLight(0xd9f1ff,0x4c3825,2));
+const sun=new THREE.DirectionalLight(0xffe3b5,2.5);
+sun.position.set(-18,30,12);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left=-35;
-sun.shadow.camera.right=35;
-sun.shadow.camera.top=35;
-sun.shadow.camera.bottom=-35;
+sun.shadow.camera.left=-35;sun.shadow.camera.right=35;
+sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;
 scene.add(sun);
 
-/* MATERIALS */
-function solid(color){
- return new THREE.MeshLambertMaterial({color});
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const groundMat=mat(0x526b43),bark=mat(0x59402d),bark2=mat(0x745239);
+const leaf1=mat(0x315c38),leaf2=mat(0x477447);
+const stone=mat(0x777b70),stoneDark=mat(0x4e554f),gold=mat(0xd8ad55,.45);
+
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),groundMat);
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+function box(parent,w,h,d,material,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+}
+function part(parent,geo,material,x,y,z,sx=1,sy=1,sz=1){
+ const m=new THREE.Mesh(geo,material);
+ m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m;
 }
 
-const materials={
- grass:solid(0x55a83d),
- dirt:solid(0x80512f),
- stone:solid(0x888888),
- wood:solid(0x79502e),
- flower:solid(0xff70b9)
-};
-
-const cubeGeo=new THREE.BoxGeometry(1,1,1);
-const objects=[];
-const placedBlocks=[];
-const raycaster=new THREE.Raycaster();
-const center=new THREE.Vector2(0,0);
-
-/* PIXEL TEXTURES */
-function makeLeafTexture(palette,seed){
- const size=64;
- const canvas=document.createElement("canvas");
- canvas.width=size;
- canvas.height=size;
-
- const ctx=canvas.getContext("2d");
- let s=seed;
-
- function rand(){
-  s=(s*1664525+1013904223)>>>0;
-  return s/4294967296;
- }
-
- for(let y=0;y<size;y+=4){
-  for(let x=0;x<size;x+=4){
-   const r=rand();
-
-   if(r<.19)continue;
-
-   let color;
-   if(r<.43)color=palette[0];
-   else if(r<.82)color=palette[1];
-   else color=palette[2];
-
-   ctx.fillStyle=color;
-   ctx.fillRect(x,y,4,4);
-  }
- }
-
- const texture=new THREE.CanvasTexture(canvas);
- texture.magFilter=THREE.NearestFilter;
- texture.minFilter=THREE.NearestFilter;
- texture.colorSpace=THREE.SRGBColorSpace;
- return texture;
+// ROCKS
+for(let i=0;i<45;i++){
+ let x=(Math.random()-.5)*100,z=(Math.random()-.5)*100;
+ const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.25+Math.random()*.65,0),i%3?stone:mat(0x6c8050));
+ rock.position.set(x,.15,z);rock.scale.y=.45;
+ rock.rotation.set(Math.random(),Math.random(),Math.random());
+ rock.castShadow=true;scene.add(rock);
 }
 
-const greenTexture=makeLeafTexture([
- "#164b20","#328b32","#70c94b"
-],123);
+// FOREST
+function tree(x,z,s=1){
+ const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.42,3.7,9),bark);
+ trunk.position.y=1.85;trunk.castShadow=true;g.add(trunk);
+ for(let k=0;k<4;k++){
+  const br=new THREE.Mesh(new THREE.CylinderGeometry(.07,.14,1.8,7),bark2);
+  br.position.set((k-1.5)*.34,2.3,-.12);
+  br.rotation.z=(k-1.5)*-.28;br.rotation.x=.35;br.castShadow=true;g.add(br);
+ }
+ for(let j=0;j<7;j++){
+  let a=j*2.4,r=.45+Math.random()*.55;
+  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15+Math.random()*.4,1),j%2?leaf1:leaf2);
+  crown.position.set(Math.cos(a)*r,3.5+Math.random(),Math.sin(a)*r);
+  crown.scale.set(1.05,.82,1);crown.castShadow=true;g.add(crown);
+ }
+ scene.add(g);
+}
+for(let i=0;i<52;i++){
+ let x=(Math.random()-.5)*78,z=(Math.random()-.5)*78;
+ if(Math.hypot(x,z)>9)tree(x,z,.8+Math.random()*.65);
+}
 
-const pinkTexture=makeLeafTexture([
- "#d94c91","#ff80bd","#ffb5d6"
-],456);
+// TEMPLE
+const temple=new THREE.Group();temple.position.set(0,0,-19);scene.add(temple);
+box(temple,13,.8,8,stone,0,.4,0);
+box(temple,10,.5,6,stoneDark,0,1.05,0);
+for(let x of [-4.2,-1.4,1.4,4.2]){
+ const c=new THREE.Mesh(new THREE.CylinderGeometry(.48,.58,5,10),stone);
+ c.position.set(x,3.8,-1.5);c.castShadow=true;temple.add(c);
+ box(temple,1.3,.25,1.3,gold,x,6.35,-1.5);
+}
+box(temple,11,.8,2,stone,0,6.5,-1.5);
+box(temple,9,.35,1.5,stoneDark,0,7.05,-1.5);
+for(let i=0;i<5;i++)box(temple,1.3,.18,1.3,gold,0,1.5+i*.78,-4.1);
+const portal=new THREE.Mesh(new THREE.TorusGeometry(1.35,.12,8,24),gold);
+portal.position.set(0,3.3,-1.4);temple.add(portal);
 
-const greenLeaf=new THREE.MeshLambertMaterial({
- map:greenTexture,
- transparent:true,
- alphaTest:.35,
- side:THREE.DoubleSide
+// RIVER
+const waterMat=new THREE.MeshStandardMaterial({color:0x318eaa,metalness:.18,roughness:.22,transparent:true,opacity:.82});
+const river=new THREE.Mesh(new THREE.PlaneGeometry(7,90),waterMat);
+river.rotation.x=-Math.PI/2;river.position.set(-23,.035,-8);scene.add(river);
+
+// TREASURE
+function treasure(x,z,reward){
+ const g=new THREE.Group();g.position.set(x,0,z);
+ box(g,1.1,.65,.8,bark,0,.42,0);
+ box(g,1.16,.18,.86,gold,0,.82,0);
+ box(g,.15,.2,.12,gold,0,.7,.44);
+ scene.add(g);g.userData.reward=reward;g.userData.open=false;return g;
+}
+const chests=[treasure(8,-25,15),treasure(-18,-26,25),treasure(25,-35,30)];
+
+// RUINS
+for(const [x,z] of [[-23,-30],[25,-35]]){
+ const ruin=new THREE.Group();ruin.position.set(x,0,z);
+ box(ruin,5,.5,4,stone,0,.25,0);
+ for(let k=-1;k<=1;k+=2){
+  const col=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,3,8),stone);
+  col.position.set(k*1.8,1.8,0);col.castShadow=true;ruin.add(col);
+ }
+ scene.add(ruin);
+}
+
+// PLAYER
+const player=new THREE.Group();scene.add(player);
+const skin=mat(0xc58f68),cloth=mat(0x344c55),leather=mat(0x60422d);
+part(player,new THREE.CapsuleGeometry(.42,.85,4,8),cloth,0,1.35,0);
+part(player,new THREE.SphereGeometry(.31,12,10),skin,0,2.12,0);
+part(player,new THREE.SphereGeometry(.32,10,8,0,Math.PI*2,0,Math.PI*.55),leather,0,2.23,0);
+const armL=part(player,new THREE.CapsuleGeometry(.13,.58,3,6),skin,-.52,1.4,0);
+const armR=part(player,new THREE.CapsuleGeometry(.13,.58,3,6),skin,.52,1.4,0);
+part(player,new THREE.CapsuleGeometry(.17,.62,3,6),leather,-.22,.48,0);
+part(player,new THREE.CapsuleGeometry(.17,.62,3,6),leather,.22,.48,0);
+
+const sword=new THREE.Group();sword.position.set(.55,1.2,-.22);player.add(sword);
+part(sword,new THREE.BoxGeometry(.12,.9,.08),mat(0xc9e2e8,.25),0,.48,0);
+part(sword,new THREE.BoxGeometry(.42,.09,.13),gold,0,.04,0);
+part(sword,new THREE.CylinderGeometry(.055,.055,.28,7),bark,0,-.14,0);
+part(sword,new THREE.SphereGeometry(.09,8,8),gold,0,-.3,0);
+player.position.set(0,0,4);
+
+// GUARDIAN
+const monster=new THREE.Group();scene.add(monster);monster.position.set(0,0,-11);
+part(monster,new THREE.SphereGeometry(.85,14,12),mat(0x526b50),0,1.15,0,1,1.25,.8);
+part(monster,new THREE.SphereGeometry(.53,12,10),mat(0x647e58),0,2.15,.12);
+const eyeMat=new THREE.MeshStandardMaterial({color:0xffb34c,emissive:0x8b3500,emissiveIntensity:1.4});
+for(let x of [-.2,.2])part(monster,new THREE.SphereGeometry(.075,8,8),eyeMat,x,2.2,.58);
+for(let x of [-.65,.65]){
+ const horn=part(monster,new THREE.ConeGeometry(.18,.8,7),stoneDark,x,2.72,0);
+ horn.rotation.z=x<0?.35:-.35;
+}
+for(let x of [-.48,.48])part(monster,new THREE.CapsuleGeometry(.19,.65,3,6),mat(0x394b3b),x,.38,0);
+
+let hp=100,gems=0,monsterHP=3;
+const hpEl=document.querySelector('#hp'),gemEl=document.querySelector('#gems');
+const message=document.querySelector('#message');
+function say(t){
+ message.textContent=t;message.style.opacity=1;clearTimeout(say.timer);
+ say.timer=setTimeout(()=>message.style.opacity=0,1900);
+}
+
+// AUDIO
+let audioCtx=null,soundOn=false,masterGain=null,musicTimer=null,ambienceTimer=null;
+let musicStep=0,lastFootstep=0;
+const melody=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,261.63,329.63,392,523.25,440,392,329.63,293.66];
+function initAudio(){
+ if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return;}
+ audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ masterGain=audioCtx.createGain();masterGain.gain.value=.8;masterGain.connect(audioCtx.destination);
+}
+function audioTone(freq,duration,type='sine',volume=.12,delay=0){
+ if(!soundOn||!audioCtx)return;
+ const now=audioCtx.currentTime+delay;
+ const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.type=type;osc.frequency.setValueAtTime(freq,now);
+ gain.gain.setValueAtTime(.001,now);
+ gain.gain.exponentialRampToValueAtTime(Math.max(.001,volume),now+.025);
+ gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+ osc.connect(gain);gain.connect(masterGain);osc.start(now);osc.stop(now+duration+.03);
+}
+function audioNoise(duration,volume=.08,filterFreq=900){
+ if(!soundOn||!audioCtx)return;
+ const length=Math.floor(audioCtx.sampleRate*duration);
+ const buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate);
+ const data=buffer.getChannelData(0);
+ for(let i=0;i<length;i++)data[i]=Math.random()*2-1;
+ const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+ src.buffer=buffer;filter.type='lowpass';filter.frequency.value=filterFreq;
+ gain.gain.setValueAtTime(volume,audioCtx.currentTime);
+ gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+ src.connect(filter);filter.connect(gain);gain.connect(masterGain);
+ src.start();src.stop(audioCtx.currentTime+duration);
+}
+function playMusic(){
+ if(!soundOn||!audioCtx)return;
+ const n=melody[musicStep%melody.length],bass=musicStep%4===0?130.81:98;
+ audioTone(n,1.1,'sine',.045);audioTone(bass,1.4,'triangle',.035,.04);
+ if(musicStep%4===0)audioTone(n*2,1.5,'sine',.018,.1);
+ musicStep++;
+}
+function startMusic(){stopMusic();musicTimer=setInterval(playMusic,650);}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}
+function forestAmbience(){
+ if(!soundOn||!audioCtx)return;
+ if(Math.random()<.65){let f=1500+Math.random()*1300;audioTone(f,.12,'sine',.018);audioTone(f*1.22,.14,'sine',.016,.13);}
+ if(Math.random()<.35)audioNoise(1.8,.018,500);
+ if(Math.random()<.3){audioTone(3200,.08,'sine',.012);audioTone(3500,.08,'sine',.012,.12);}
+}
+function startAmbience(){stopAmbience();ambienceTimer=setInterval(forestAmbience,1800);}
+function stopAmbience(){if(ambienceTimer){clearInterval(ambienceTimer);ambienceTimer=null;}}
+function sfx(name){
+ if(!soundOn||!audioCtx)return;
+ switch(name){
+ case'footstep':audioNoise(.09,.055,240);audioTone(75,.08,'triangle',.035);break;
+ case'run':audioNoise(.13,.08,300);audioTone(90,.1,'triangle',.045);break;
+ case'sword':audioTone(720,.12,'sawtooth',.075);audioTone(340,.2,'triangle',.06,.08);break;
+ case'hit':audioTone(110,.2,'sawtooth',.13);audioNoise(.12,.07,700);break;
+ case'dodge':audioNoise(.3,.1,1600);audioTone(440,.15,'triangle',.07);break;
+ case'roar':audioTone(85,.65,'sawtooth',.19);audioTone(58,.55,'sawtooth',.15,.15);break;
+ case'fire':audioNoise(.8,.16,1200);audioTone(65,.7,'sawtooth',.1);break;
+ case'smash':audioTone(48,.5,'sawtooth',.19);audioNoise(.4,.15,350);break;
+ case'treasure':audioTone(523,.2,'sine',.1);audioTone(659,.2,'sine',.1,.15);audioTone(784,.4,'sine',.12,.3);break;
+ case'potion':audioTone(440,.2,'sine',.09);audioTone(660,.3,'sine',.1,.2);break;
+ case'collect':audioTone(880,.15,'sine',.1);audioTone(1175,.25,'sine',.09,.12);break;
+ case'victory':audioTone(523,.3,'sine',.11);audioTone(659,.3,'sine',.11,.2);audioTone(784,.5,'sine',.13,.4);audioTone(1046,.7,'sine',.11,.7);break;
+ }
+}
+function roar(){sfx('roar');}
+document.querySelector('#sound').addEventListener('pointerdown',async e=>{
+ e.preventDefault();soundOn=!soundOn;
+ if(soundOn){
+  initAudio();try{await audioCtx.resume();}catch(err){}
+  masterGain.gain.setTargetAtTime(.8,audioCtx.currentTime,.15);
+  startMusic();startAmbience();e.currentTarget.textContent='🔊 SOUND ON';
+  sfx('collect');say('Adventure sound enabled!');
+ }else{
+  stopMusic();stopAmbience();e.currentTarget.textContent='🔇 SOUND OFF';
+  if(masterGain)masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,.08);
+  say('Sound muted');
+ }
 });
 
-const pinkLeaf=new THREE.MeshLambertMaterial({
- map:pinkTexture,
- transparent:true,
- alphaTest:.35,
- side:THREE.DoubleSide
-});
-
-const yellow=solid(0xffd52a);
-const flowerPink=solid(0xff91c5);
-
-/* BLOCK CREATION */
-function addCube(x,y,z,material,type=null){
- const mesh=new THREE.Mesh(cubeGeo,material);
-
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
-
- mesh.userData.blockType=type;
- scene.add(mesh);
- objects.push(mesh);
-
- return mesh;
+// DEMON WITH HANDS AND CLAWS
+const demon=new THREE.Group();demon.position.set(17,0,-28);scene.add(demon);
+const demonSkin=mat(0x651d25),demonDark=mat(0x250d16),clawMat=mat(0xd9c8a5,.42);
+const demonEye=new THREE.MeshStandardMaterial({color:0xff271c,emissive:0xff1000,emissiveIntensity:2});
+function demonPart(geo,material,parent,x,y,z,sx=1,sy=1,sz=1){
+ const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m;
 }
-
-/* TERRAIN */
-for(let x=-16;x<=16;x++){
- for(let z=-16;z<=16;z++){
-  addCube(x,-.5,z,materials.grass,"grass");
+demonPart(new THREE.CapsuleGeometry(.68,.9,5,9),demonSkin,demon,0,1.55,0,1.05,1.15,.8);
+demonPart(new THREE.SphereGeometry(.58,12,10),demonSkin,demon,0,2.85,.08,1.1,1,.9);
+for(const x of [-.23,.23])demonPart(new THREE.SphereGeometry(.09,8,8),demonEye,demon,x,2.94,.57);
+for(const x of [-.38,.38]){
+ const h=demonPart(new THREE.ConeGeometry(.2,.85,7),demonDark,demon,x,3.48,0);
+ h.rotation.z=x<0?.32:-.32;
+}
+const demonArms=[],demonLegs=[];
+for(const side of [-1,1]){
+ const arm=new THREE.Group();arm.position.set(side*.72,2.25,0);demon.add(arm);demonArms.push(arm);
+ const upper=demonPart(new THREE.CapsuleGeometry(.19,.65,4,7),demonSkin,arm,0,-.42,0);
+ upper.rotation.z=-side*.18;
+ demonPart(new THREE.CapsuleGeometry(.22,.24,3,7),demonSkin,arm,0,-.94,.03,1.2,.85,1);
+ for(let f=0;f<5;f++){
+  const spread=(f-2)*.115,startY=-1.02-Math.abs(f-2)*.025;
+  const finger=demonPart(new THREE.CapsuleGeometry(.052,.25,3,5),demonSkin,arm,spread,startY-.13,.08);
+  finger.rotation.z=-spread*1.7;
+  const tip=demonPart(new THREE.ConeGeometry(.065,.23,6),clawMat,arm,spread*1.35,startY-.34,.13);
+  tip.rotation.x=Math.PI;tip.rotation.z=-spread*1.7;
  }
-}
-
-for(let x=-16;x<=16;x+=2){
- for(let z=-16;z<=16;z+=2){
-  addCube(x,-1.5,z,materials.dirt,"dirt");
+ const leg=new THREE.Group();leg.position.set(side*.36,.82,0);demon.add(leg);demonLegs.push(leg);
+ demonPart(new THREE.CapsuleGeometry(.22,.56,4,7),demonSkin,leg,0,-.28,0);
+ demonPart(new THREE.BoxGeometry(.38,.2,.52),demonDark,leg,0,-.65,.13);
+ for(let c=-1;c<=1;c++){
+  const toe=demonPart(new THREE.ConeGeometry(.09,.3,6),clawMat,leg,c*.13,-.69,.42);
+  toe.rotation.x=Math.PI/2;
  }
 }
+let demonHP=12,demonAttackAt=0;
 
-/* TREES */
-function makeTree(x,z,pink=false){
- for(let y=0;y<4;y++){
-  addCube(x,y+.5,z,materials.wood,"wood");
+// DRAGON
+const dragon=new THREE.Group();dragon.position.set(-13,8,-35);scene.add(dragon);
+const dragonMat=mat(0x176b43,.48),dragonLight=mat(0x36a66a,.5),dragonDark=mat(0x123b32,.55);
+const dragonGold=mat(0xd6a84c,.4),dragonClaw=mat(0xe8d9b4,.4);
+const dragonEye=new THREE.MeshStandardMaterial({color:0xffd52a,emissive:0xff7600,emissiveIntensity:2});
+const dragonFire=new THREE.MeshBasicMaterial({color:0xff5a08});
+function dragonBall(parent,material,x,y,z,sx,sy,sz){
+ const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),material);
+ m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m;
+}
+function dragonBone(parent,a,b,r,material){
+ const direction=new THREE.Vector3().subVectors(b,a);
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(r*.65,r,direction.length(),7),material);
+ m.position.copy(a).add(b).multiplyScalar(.5);
+ m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
+ m.castShadow=true;parent.add(m);
+}
+dragonBall(dragon,dragonMat,0,0,0,1.15,.95,2.05);
+dragonBall(dragon,dragonLight,0,-.48,-.05,.9,.35,1.65);
+const neck=dragonBall(dragon,dragonMat,0,.25,-1.65,.67,.72,1.25);neck.rotation.x=-.3;
+const headGroup=new THREE.Group();headGroup.position.set(0,.48,-2.55);dragon.add(headGroup);
+dragonBall(headGroup,dragonMat,0,0,0,.72,.58,.85);
+dragonBall(headGroup,dragonLight,0,-.28,-.48,.58,.27,.65);
+dragonBall(headGroup,dragonLight,0,-.12,-.72,.48,.32,.68);
+dragonBall(headGroup,dragonDark,0,-.39,-.55,.47,.16,.55);
+for(const side of [-1,1]){
+ dragonBall(headGroup,dragonEye,side*.48,.19,-.32,.12,.13,.11);
+ dragonBall(headGroup,dragonDark,side*.49,.19,-.40,.035,.09,.035);
+ const horn=new THREE.Mesh(new THREE.ConeGeometry(.19,.95,7),dragonGold);
+ horn.position.set(side*.43,.72,.15);horn.rotation.z=-side*.3;horn.rotation.x=-.25;horn.castShadow=true;headGroup.add(horn);
+ for(let i=0;i<3;i++){
+  const spike=new THREE.Mesh(new THREE.ConeGeometry(.13,.48,6),dragonDark);
+  spike.position.set(side*(.59-i*.035),-.08-i*.2,.15+i*.28);spike.rotation.z=side*.9;spike.castShadow=true;headGroup.add(spike);
  }
-
- addCube(x+1,2.5,z,materials.wood,"wood");
- addCube(x-1,2.5,z,materials.wood,"wood");
- addCube(x,3.2,z+1,materials.wood,"wood");
-
- const leafMat=pink?pinkLeaf:greenLeaf;
-
- const canopy=[
-  [-2,3,-1],[-1,3,-2],[0,3,-2],[1,3,-2],[2,3,-1],
-  [-2,3,0],[-1,3,0],[0,3,0],[1,3,0],[2,3,0],
-  [-2,3,1],[-1,3,2],[0,3,2],[1,3,2],[2,3,1],
-  [-1,4,-1],[0,4,-1],[1,4,-1],
-  [-2,4,0],[-1,4,0],[0,4,0],[1,4,0],[2,4,0],
-  [-1,4,1],[0,4,1],[1,4,1],
-  [0,5,0],[0,5,-1],[1,5,0],[-1,5,0]
- ];
-
- for(const p of canopy){
-  addCube(x+p[0],p[1],z+p[2],leafMat);
+ dragonBall(headGroup,dragonDark,side*.19,-.02,-1.12,.055,.045,.06);
+}
+for(const side of [-1,1])for(let i=0;i<4;i++){
+ const tooth=new THREE.Mesh(new THREE.ConeGeometry(.055,.2,5),dragonClaw);
+ tooth.position.set(side*(.19+i*.055),-.39,-.48-i*.18);tooth.rotation.x=Math.PI;headGroup.add(tooth);
+}
+const dragonLegs=[];
+for(const side of [-1,1])for(const front of [true,false]){
+ const leg=new THREE.Group();leg.position.set(side*.78,-.45,front?-.95:1.25);dragon.add(leg);dragonLegs.push(leg);
+ dragonBall(leg,dragonMat,0,-.42,0,.3,.65,.34);
+ dragonBall(leg,dragonLight,side*.04,-.85,-.05,.27,.22,.34);
+ for(let c=-1;c<=1;c++){
+  const claw=new THREE.Mesh(new THREE.ConeGeometry(.075,.32,6),dragonClaw);
+  claw.position.set(c*.16,-.94,-.27);claw.rotation.x=-Math.PI/2;claw.castShadow=true;leg.add(claw);
  }
+}
+const tail=new THREE.Group();tail.position.set(0,-.05,1.65);dragon.add(tail);
+for(let i=0;i<7;i++){
+ const size=.42-i*.045;
+ dragonBall(tail,i%2?dragonLight:dragonMat,0,-.05-i*.035,.35+i*.43,size,size*.8,.55);
+ const spike=new THREE.Mesh(new THREE.ConeGeometry(.15-i*.012,.5-i*.045,6),dragonGold);
+ spike.position.set(0,.35-i*.025,.38+i*.43);spike.castShadow=true;tail.add(spike);
+}
+const tailTip=new THREE.Mesh(new THREE.ConeGeometry(.3,.9,6),dragonDark);
+tailTip.position.set(0,-.05,3.5);tailTip.rotation.x=Math.PI/2;tail.add(tailTip);
+const dragonWings=[];
+function makeDragonWing(side){
+ const wing=new THREE.Group();wing.position.set(side*.7,.45,-.05);dragon.add(wing);
+ const shape=new THREE.Shape();shape.moveTo(0,0);
+ shape.lineTo(side*1.5,.65);shape.lineTo(side*3.8,1.35);
+ shape.lineTo(side*3.15,.15);shape.lineTo(side*3.55,-1.15);
+ shape.lineTo(side*2.25,-.55);shape.lineTo(side*1.15,-1.35);shape.lineTo(side*.45,-.65);shape.lineTo(0,0);
+ const membrane=new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshStandardMaterial({color:0x63243b,side:THREE.DoubleSide,roughness:.72,transparent:true,opacity:.96}));
+ wing.add(membrane);
+ const root=new THREE.Vector3(0,0,0);
+ const tips=[new THREE.Vector3(side*1.5,.65,0),new THREE.Vector3(side*3.8,1.35,0),new THREE.Vector3(side*3.15,.15,0),new THREE.Vector3(side*3.55,-1.15,0),new THREE.Vector3(side*2.25,-.55,0),new THREE.Vector3(side*1.15,-1.35,0)];
+ tips.forEach((tip,i)=>dragonBone(wing,root,tip,i===1?.075:.045,dragonGold));
+ dragonWings.push({wing,side});
+}
+makeDragonWing(-1);makeDragonWing(1);
+const fireGroup=new THREE.Group();fireGroup.position.set(0,-.12,-3.7);dragon.add(fireGroup);
+const fire=new THREE.Mesh(new THREE.ConeGeometry(.35,1.5,10),dragonFire);
+fire.rotation.x=-Math.PI/2;fire.position.z=-.6;fireGroup.add(fire);
+const fireCore=new THREE.Mesh(new THREE.ConeGeometry(.16,1.1,8),new THREE.MeshBasicMaterial({color:0xffdf36}));
+fireCore.rotation.x=-Math.PI/2;fireCore.position.z=-.55;fireGroup.add(fireCore);
+fireGroup.visible=false;
+dragon.userData={wings:dragonWings,legs:dragonLegs,tail,fire:fireGroup};
+let dragonHP=30;
 
- if(pink){
-  const positions=[
-   [-2,4,0],[2,4,0],[0,4,2],[0,4,-2],
-   [-1,5,0],[1,5,0],[0,5,1]
-  ];
-
-  for(const p of positions){
-   const group=new THREE.Group();
-   group.position.set(x+p[0],p[1],z+p[2]);
-   scene.add(group);
-
-   const petalGeo=new THREE.BoxGeometry(.22,.12,.22);
-
-   for(let i=0;i<5;i++){
-    const a=i*Math.PI*2/5;
-    const petal=new THREE.Mesh(petalGeo,flowerPink);
-    petal.position.set(
-     Math.cos(a)*.22,0,Math.sin(a)*.22
-    );
-    group.add(petal);
-   }
-
-   const middle=new THREE.Mesh(
-    new THREE.BoxGeometry(.13,.14,.13),yellow
-   );
-   group.add(middle);
+// BUTTERFLIES
+const butterflies=[];
+function makeButterfly(color,x,y,z){
+ const g=new THREE.Group();g.position.set(x,y,z);
+ const wingMat=new THREE.MeshStandardMaterial({color,side:THREE.DoubleSide,roughness:.42,emissive:color,emissiveIntensity:.12});
+ const dark=mat(0x241d22);
+ part(g,new THREE.CapsuleGeometry(.035,.32,3,6),dark,0,0,0);
+ part(g,new THREE.SphereGeometry(.065,8,7),dark,0,.2,0);
+ g.userData.wings=[];
+ for(const side of [-1,1]){
+  for(const dy of [-1,1]){
+   const w=part(g,new THREE.SphereGeometry(1,12,9),wingMat,side*.25,dy*.09,0,.28,dy===1?.34:.23,.035);
+   w.rotation.z=side*(dy===1?-.25:.35);g.userData.wings.push({mesh:w,side});
+  }
+  part(g,new THREE.CylinderGeometry(.009,.018,.19,5),dark,side*.045,.32,-.01).rotation.z=side*.4;
+  for(let j=0;j<3;j++){
+   const leg=part(g,new THREE.CylinderGeometry(.009,.012,.22,5),dark,side*(.04+j*.035),-.13,-.025);
+   leg.rotation.z=side*(.5+j*.25);
   }
  }
+ scene.add(g);butterflies.push({g,base:new THREE.Vector3(x,y,z),phase:Math.random()*6.28});
+}
+const colors=[0xff70ad,0xffd34e,0x57c9ff,0xb88cff,0xff8a42,0x74df91];
+for(let i=0;i<18;i++)makeButterfly(colors[i%colors.length],(Math.random()-.5)*30,1.8+Math.random()*3,(Math.random()-.5)*30);
+
+// ENEMIES AND TITAN
+const enemies=[];
+function makeEnemy(x,z,color,hpValue=4,scale=1){
+ const g=new THREE.Group();g.position.set(x,0,z);
+ part(g,new THREE.SphereGeometry(.58,10,9),mat(color),0,.85,0,1,1.25,.8);
+ part(g,new THREE.SphereGeometry(.35,10,8),mat(color),0,1.65,.12);
+ for(const sx of [-.14,.14])part(g,new THREE.SphereGeometry(.055,6,6),eyeMat,sx,1.7,.42);
+ const arms=[];
+ for(const side of [-1,1])arms.push(part(g,new THREE.CapsuleGeometry(.12,.45,3,6),mat(color),side*.62,1.05,0));
+ g.scale.setScalar(scale);scene.add(g);
+ enemies.push({g,hp:hpValue,attack:0,boss:scale>=2,arms});
+ return g;
+}
+makeEnemy(-9,-13,0x647c42,4,.9);
+makeEnemy(12,-17,0x76513b,5,1.15);
+makeEnemy(-28,-20,0x8b4b36,4,.85);
+makeEnemy(30,-11,0x454b56,6,1.1);
+const boss=makeEnemy(0,-43,0x3d343d,20,2.5);
+let bossHP=20;
+
+// FIREFLIES
+const fireflies=[],glowMat=new THREE.MeshBasicMaterial({color:0xffef91});
+for(let i=0;i<38;i++){
+ const f=new THREE.Mesh(new THREE.SphereGeometry(.045,6,6),glowMat);
+ f.position.set((Math.random()-.5)*55,.5+Math.random()*4,(Math.random()-.5)*55);
+ scene.add(f);fireflies.push({f,phase:Math.random()*6.28});
 }
 
-const treePositions=[
- [-10,-9],[-6,-11],[-2,-10],[4,-11],[9,-9],
- [12,-4],[-12,-3],[-9,5],[-5,9],[3,10],
- [8,7],[12,10],[-13,10],[1,-5],[6,-4]
+// QUESTS
+const quests=[
+ {text:'Find the forgotten temple',done:false},
+ {text:'Defeat the forest guardian',done:false},
+ {text:'Collect treasure from 3 chests',done:false},
+ {text:'Defeat the demon',done:false},
+ {text:'Defeat the Ancient Dragon',done:false},
+ {text:'Defeat the Ancient Titan',done:false}
 ];
-
-treePositions.forEach((p,i)=>{
- makeTree(p[0],p[1],i%4===0);
-});
-
-/* GROUND FLOWERS */
-for(let i=0;i<110;i++){
- const x=Math.floor(Math.random()*29)-14;
- const z=Math.floor(Math.random()*29)-14;
-
- if(Math.abs(x)<2&&Math.abs(z)<2)continue;
-
- const group=new THREE.Group();
- group.position.set(x,0.08,z);
-
- const stem=new THREE.Mesh(
-  new THREE.BoxGeometry(.07,.35,.07),
-  solid(0x278b36)
- );
- stem.position.y=.15;
- group.add(stem);
-
- const petalMat=solid([
-  0xffd3e8,0xff78b9,0xffff72,0xffffff
- ][i%4]);
-
- for(let j=0;j<4;j++){
-  const a=j*Math.PI/2;
-
-  const petal=new THREE.Mesh(
-   new THREE.BoxGeometry(.16,.08,.16),
-   petalMat
-  );
-
-  petal.position.set(
-   Math.cos(a)*.11,.34,Math.sin(a)*.11
-  );
-  group.add(petal);
+let questIndex=0,chestsOpened=0;
+const missionEl=document.querySelector('#mission');
+const questText=document.querySelector('#questText');
+function updateQuest(){
+ if(questIndex>=quests.length){
+  missionEl.textContent='ALL QUESTS COMPLETE!';
+  questText.textContent='All missions completed!';
+  return;
  }
-
- const middle=new THREE.Mesh(
-  new THREE.BoxGeometry(.1,.1,.1),yellow
- );
- middle.position.y=.38;
- group.add(middle);
-
- scene.add(group);
+ missionEl.textContent='MISSION '+String(questIndex+1).padStart(2,'0')+' · '+quests[questIndex].text;
+ questText.textContent=(questIndex+1)+' / '+quests.length+' · '+quests[questIndex].text;
 }
-
-/* PLAYER */
-const player={
- x:0,y:1.7,z:0,
- vy:0,
- yaw:0,
- pitch:0,
- grounded:true
-};
-
-camera.position.set(0,1.7,0);
-
-const hand=new THREE.Group();
-
-const handMesh=new THREE.Mesh(
- new THREE.BoxGeometry(.22,.25,.55),
- solid(0xdba77d)
-);
-handMesh.position.set(.35,-.35,-.55);
-hand.add(handMesh);
-camera.add(hand);
-scene.add(camera);
-
-/* HAND ANIMATION */
-let handSwing=0;
-
-function swingHand(){
- handSwing=.25;
-}
-
-/* INPUT */
-let joyX=0;
-let joyY=0;
-let sprint=false;
-let selected="grass";
-let dayTime=0;
-
-const joy=document.getElementById("joy");
-const stick=document.getElementById("stick");
-
-function updateStick(e){
- const r=joy.getBoundingClientRect();
-
- let dx=e.clientX-(r.left+r.width/2);
- let dy=e.clientY-(r.top+r.height/2);
-
- const max=38;
- const len=Math.hypot(dx,dy);
-
- if(len>max){
-  dx=dx/len*max;
-  dy=dy/len*max;
+function completeQuest(index){
+ if(quests[index].done)return;
+ quests[index].done=true;
+ if(questIndex===index){
+  questIndex++;
+  updateQuest();
+  say('QUEST COMPLETE!');
+  sfx('victory');
  }
-
- stick.style.transform=`translate(${dx}px,${dy}px)`;
- joyX=dx/max;
- joyY=dy/max;
 }
+updateQuest();
 
-joy.addEventListener("pointerdown",e=>{
- joy.setPointerCapture(e.pointerId);
- updateStick(e);
-});
-
-joy.addEventListener("pointermove",e=>{
- if(e.buttons)updateStick(e);
-});
-
-function stopJoy(){
- joyX=0;
- joyY=0;
- stick.style.transform="translate(0,0)";
+// CHECKPOINT
+let checkpoint={x:0,z:4};
+function setCheckpoint(){
+ checkpoint={x:player.position.x,z:player.position.z};
+ say('Checkpoint saved!');
+ sfx('collect');
 }
-
-joy.addEventListener("pointerup",stopJoy);
-joy.addEventListener("pointercancel",stopJoy);
-
-/* CAMERA LOOK */
-let lookId=null;
-let lastX=0;
-let lastY=0;
-
-renderer.domElement.addEventListener("pointerdown",e=>{
- if(e.clientX<innerWidth*.38)return;
-
- lookId=e.pointerId;
- lastX=e.clientX;
- lastY=e.clientY;
-
- renderer.domElement.setPointerCapture(e.pointerId);
-});
-
-renderer.domElement.addEventListener("pointermove",e=>{
- if(lookId!==e.pointerId)return;
-
- const dx=e.clientX-lastX;
- const dy=e.clientY-lastY;
-
- player.yaw-=dx*.004;
- player.pitch-=dy*.004;
-
- player.pitch=Math.max(
-  -1.35,Math.min(1.35,player.pitch)
- );
-
- lastX=e.clientX;
- lastY=e.clientY;
-});
-
-function stopLook(e){
- if(lookId===e.pointerId)lookId=null;
+document.querySelector('#checkpointBtn').addEventListener('pointerdown',setCheckpoint);
+function respawn(){
+ hp=100;armor=25;stamina=100;
+ player.position.set(checkpoint.x,0,checkpoint.z);
+ hpEl.textContent=hp;
+ document.querySelector('#armor').textContent=armor;
+ document.querySelector('#stamina').textContent=stamina;
+ say('You respawned at checkpoint!');
 }
-
-renderer.domElement.addEventListener("pointerup",stopLook);
-renderer.domElement.addEventListener("pointercancel",stopLook);
-
-/* BUTTONS */
-document.getElementById("jump").addEventListener(
- "pointerdown",e=>{
-  e.preventDefault();
-
-  if(player.grounded){
-   player.vy=7;
-   player.grounded=false;
-  }
- }
-);
-
-const sprintButton=document.getElementById("sprint");
-
-sprintButton.addEventListener("pointerdown",e=>{
- e.preventDefault();
- sprint=true;
-});
-
-function stopSprint(){
- sprint=false;
-}
-
-sprintButton.addEventListener("pointerup",stopSprint);
-sprintButton.addEventListener("pointercancel",stopSprint);
-sprintButton.addEventListener("lostpointercapture",stopSprint);
-
-/* HOTBAR */
-document.querySelectorAll(".slot").forEach(slot=>{
- slot.addEventListener("click",()=>{
-  document.querySelectorAll(".slot").forEach(s=>{
-   s.classList.remove("active");
-  });
-
-  slot.classList.add("active");
-  selected=slot.dataset.type;
- });
-});
-
-/* TARGET BLOCK */
-function getTarget(){
- raycaster.setFromCamera(center,camera);
-
- const hits=raycaster.intersectObjects(objects,false);
-
- return hits.find(h=>h.distance<6);
-}
-
-/* BREAK ANIMATION */
-let breaking=false;
-
-function breakBlock(){
- if(breaking)return;
-
- const hit=getTarget();
- if(!hit)return;
-
- const obj=hit.object;
-
- if(obj.position.y<-.9)return;
-
- breaking=true;
- swingHand();
-
- const start=performance.now();
-
- function animateBreak(now){
-  const t=Math.min((now-start)/130,1);
-
-  obj.scale.setScalar(1-t);
-
-  if(t<1){
-   requestAnimationFrame(animateBreak);
-  }else{
-   scene.remove(obj);
-
-   const index=objects.indexOf(obj);
-   if(index>=0)objects.splice(index,1);
-
-   const placedIndex=placedBlocks.indexOf(obj);
-   if(placedIndex>=0)placedBlocks.splice(placedIndex,1);
-
-   breaking=false;
-  }
- }
-
- requestAnimationFrame(animateBreak);
-}
-
-/* PLACE BLOCK */
-function collidesWithPlayer(x,y,z){
- const feet=player.y-1.7;
- const head=player.y+.1;
-
- const blockBottom=y-.5;
- const blockTop=y+.5;
-
- const vertical=head>blockBottom&&feet<blockTop;
-
- const horizontal=
-  Math.abs(player.x-x)<.8&&
-  Math.abs(player.z-z)<.8;
-
- return vertical&&horizontal;
-}
-
-function placeBlock(){
- const hit=getTarget();
- if(!hit)return;
-
- const p=hit.object.position.clone()
-  .add(hit.face.normal);
-
- const x=Math.round(p.x);
- const y=Math.round(p.y);
- const z=Math.round(p.z);
-
- if(y<0||y>12)return;
- if(Math.abs(x)>16||Math.abs(z)>16)return;
- if(collidesWithPlayer(x,y,z))return;
-
- const exists=objects.some(o=>
-  Math.round(o.position.x)===x&&
-  Math.round(o.position.y)===y&&
-  Math.round(o.position.z)===z
- );
-
- if(exists)return;
-
- const material=materials[selected];
- if(!material)return;
-
- const block=addCube(x,y,z,material,selected);
- placedBlocks.push(block);
-
- block.scale.setScalar(.1);
-
- const start=performance.now();
-
- function animatePlace(now){
-  const t=Math.min((now-start)/120,1);
-  block.scale.setScalar(.1+.9*t);
-
-  if(t<1)requestAnimationFrame(animatePlace);
- }
-
- requestAnimationFrame(animatePlace);
- swingHand();
-}
-
-document.getElementById("break").addEventListener(
- "pointerdown",e=>{
-  e.preventDefault();
-  breakBlock();
- }
-);
-
-document.getElementById("place").addEventListener(
- "pointerdown",e=>{
-  e.preventDefault();
-  placeBlock();
- }
-);
-
-/* COLLISION */
-function blocked(x,z){
- const feet=player.y-1.7;
- const head=player.y+.1;
-
- for(const obj of objects){
-  const bottom=obj.position.y-.5;
-  const top=obj.position.y+.5;
-
-  if(head<=bottom||feet>=top)continue;
-
-  if(
-   Math.abs(x-obj.position.x)<.8&&
-   Math.abs(z-obj.position.z)<.8
-  ){
-   return true;
-  }
- }
-
- return false;
-}
-
-/* SAVE AND LOAD */
-const SAVE_KEY="block_world_survival_save_v2";
-
 function saveGame(){
- const data={
-  player:{
-   x:player.x,
-   y:player.y,
-   z:player.z,
-   yaw:player.yaw,
-   pitch:player.pitch
-  },
-  blocks:placedBlocks.map(b=>({
-   x:b.position.x,
-   y:b.position.y,
-   z:b.position.z,
-   type:b.userData.blockType
-  }))
- };
-
  try{
-  localStorage.setItem(SAVE_KEY,JSON.stringify(data));
-
-  const button=document.getElementById("save");
-  button.textContent="SAVED!";
-
-  setTimeout(()=>button.textContent="SAVE",1200);
- }catch(error){
-  alert("Unable to save game.");
- }
+  localStorage.setItem('legendsSave',JSON.stringify({
+   x:player.position.x,z:player.position.z,hp,gems,stamina,armor,
+   checkpoint,questIndex,chestsOpened,demonHP,dragonHP,bossHP,
+   opened:chests.map(c=>c.userData.open)
+  }));
+  say('Game saved!');
+ }catch(e){say('Save unavailable');}
 }
-
 function loadGame(){
  try{
-  const raw=localStorage.getItem(SAVE_KEY);
-  if(!raw)return;
+  const d=JSON.parse(localStorage.getItem('legendsSave')||'null');
+  if(!d){say('No saved game');return;}
+  player.position.set(d.x,0,d.z);hp=d.hp;gems=d.gems;stamina=d.stamina;armor=d.armor;
+  checkpoint=d.checkpoint||checkpoint;
+  questIndex=d.questIndex||0;chestsOpened=d.chestsOpened||0;
+  demonHP=d.demonHP??12;dragonHP=d.dragonHP??30;bossHP=d.bossHP??20;
+  chests.forEach((c,i)=>{
+   c.userData.open=!!(d.opened&&d.opened[i]);
+   c.rotation.x=c.userData.open?-.65:0;
+  });
+  if(demonHP<=0)demon.visible=false;
+  if(dragonHP<=0)dragon.visible=false;
+  if(bossHP<=0)boss.visible=false;
+  hpEl.textContent=hp;gemEl.textContent=gems;
+  document.querySelector('#stamina').textContent=Math.round(stamina);
+  document.querySelector('#armor').textContent=Math.round(armor);
+  updateQuest();say('Game loaded!');
+ }catch(e){say('Could not load save');}
+}
+document.querySelector('#save').addEventListener('pointerdown',saveGame);
+document.querySelector('#load').addEventListener('pointerdown',loadGame);
 
-  const data=JSON.parse(raw);
+// CONTROLS
+const keys={};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+let joy={x:0,y:0,active:false};
+const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');
+function setJoy(e){
+ const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),max=42;
+ if(l>max){dx=dx/l*max;dy=dy/l*max;}
+ joy.x=dx/max;joy.y=dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`;
+}
+stick.addEventListener('pointerdown',e=>{e.preventDefault();joy.active=true;stick.setPointerCapture(e.pointerId);setJoy(e);});
+stick.addEventListener('pointermove',e=>{if(joy.active)setJoy(e);});
+function stopJoy(){joy.active=false;joy.x=joy.y=0;nub.style.transform='translate(0,0)';}
+stick.addEventListener('pointerup',stopJoy);stick.addEventListener('pointercancel',stopJoy);
 
-  if(data.player){
-   player.x=data.player.x??0;
-   player.y=data.player.y??1.7;
-   player.z=data.player.z??0;
-   player.yaw=data.player.yaw??0;
-   player.pitch=data.player.pitch??0;
+let stamina=100,armor=25,blocking=false,dodgeUntil=0,dayClock=0,running=false;
+const dodgeDirection=new THREE.Vector3();
+const slots=[...document.querySelectorAll('.slot')];
+slots.forEach((el,i)=>el.addEventListener('pointerdown',e=>{
+ e.preventDefault();slots.forEach((q,j)=>q.classList.toggle('active',i===j));
+ say(['Sword selected','Potion selected','Wood selected','Relic selected'][i]);
+ if(i===1&&gems>=5&&hp<100){
+  gems-=5;hp=Math.min(100,hp+30);hpEl.textContent=hp;gemEl.textContent=gems;sfx('potion');say('Potion used!');
+ }
+}));
+
+const runBtn=document.querySelector('#run');
+runBtn.addEventListener('pointerdown',e=>{e.preventDefault();running=true;runBtn.setPointerCapture(e.pointerId);runBtn.textContent='RUNNING';});
+function stopRun(){running=false;runBtn.textContent='RUN';}
+runBtn.addEventListener('pointerup',stopRun);runBtn.addEventListener('pointercancel',stopRun);runBtn.addEventListener('lostpointercapture',stopRun);
+
+const blockBtn=document.querySelector('#block');
+blockBtn.addEventListener('pointerdown',e=>{e.preventDefault();blocking=true;blockBtn.textContent='BLOCKING';});
+function stopBlock(){blocking=false;blockBtn.textContent='BLOCK';}
+blockBtn.addEventListener('pointerup',stopBlock);blockBtn.addEventListener('pointercancel',stopBlock);blockBtn.addEventListener('lostpointercapture',stopBlock);
+
+document.querySelector('#dodge').addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ if(stamina>=18){
+  stamina-=18;dodgeUntil=performance.now()+550;
+  dodgeDirection.set(-Math.sin(yaw),0,-Math.cos(yaw));
+  say('DODGE!');sfx('dodge');
+ }else say('Not enough stamina!');
+});
+
+// CAMERA SWIPE
+let lookPointer=null,lastLookX=0,lastLookY=0,yaw=0,pitch=0;
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(e.clientX>innerWidth*.35){
+  lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;
+  renderer.domElement.setPointerCapture(e.pointerId);
+ }
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(lookPointer===e.pointerId){
+  yaw-=(e.clientX-lastLookX)*.006;
+  pitch=THREE.MathUtils.clamp(pitch+(e.clientY-lastLookY)*.004,-.45,.55);
+  lastLookX=e.clientX;lastLookY=e.clientY;
+ }
+});
+renderer.domElement.addEventListener('pointerup',e=>{if(lookPointer===e.pointerId)lookPointer=null;});
+renderer.domElement.addEventListener('pointercancel',()=>{lookPointer=null;});
+
+// TREASURE INTERACTION
+function interactChest(){
+ let found=false;
+ for(const c of chests){
+  if(!c.userData.open&&player.position.distanceTo(c.position)<3.3){
+   c.userData.open=true;c.rotation.x=-.65;
+   gems+=c.userData.reward;gemEl.textContent=gems;
+   chestsOpened++;sfx('treasure');
+   say('Treasure found! +'+c.userData.reward+' relics');
+   found=true;
+   if(chestsOpened>=3)completeQuest(2);
+   break;
   }
+ }
+ if(!found)say('Move close to a treasure chest');
+}
+document.querySelector('#open').addEventListener('pointerdown',e=>{e.preventDefault();interactChest();});
 
-  if(Array.isArray(data.blocks)){
-   for(const b of data.blocks){
-    const material=materials[b.type];
-
-    if(!material)continue;
-
-    const block=addCube(
-     b.x,b.y,b.z,material,b.type
-    );
-
-    placedBlocks.push(block);
-   }
-  }
- }catch(error){
-  console.log("Save data could not be loaded.");
+// COMBAT PARTICLES
+const particles=[];
+function burst(position,color=0xffd45c,count=14){
+ for(let i=0;i<count;i++){
+  const p=new THREE.Mesh(new THREE.SphereGeometry(.055+Math.random()*.05,6,6),new THREE.MeshBasicMaterial({color}));
+  p.position.copy(position);scene.add(p);
+  particles.push({mesh:p,life:.65,velocity:new THREE.Vector3((Math.random()-.5)*5,Math.random()*4,(Math.random()-.5)*5)});
+ }
+}
+function updateParticles(dt){
+ for(let i=particles.length-1;i>=0;i--){
+  const p=particles[i];p.life-=dt;
+  p.mesh.position.addScaledVector(p.velocity,dt);
+  p.velocity.y-=7*dt;
+  p.mesh.scale.multiplyScalar(.97);
+  if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();particles.splice(i,1);}
  }
 }
 
-document.getElementById("save").addEventListener(
- "click",saveGame
-);
-
-loadGame();
-
-/* DAY AND NIGHT */
-function updateDayNight(dt){
- dayTime+=dt*.018;
-
- const sunHeight=Math.sin(dayTime);
- const daylight=Math.max(.12,(sunHeight+1)/2);
-
- sun.intensity=.12+daylight*1.7;
- ambient.intensity=.3+daylight*1.15;
-
- const sky=new THREE.Color().lerpColors(
-  new THREE.Color(0x101a36),
-  new THREE.Color(0x87ceeb),
-  daylight
- );
-
- scene.background=sky;
- scene.fog.color.copy(sky);
-
- document.getElementById("info").textContent=
-  daylight>.35
-  ?"❤️ 100 | DAYTIME"
-  :"❤️ 100 | NIGHT";
+// DAMAGE
+function damagePlayer(amount){
+ if(performance.now()<dodgeUntil||hp<=0)return;
+ if(blocking)amount*=.22;
+ sfx('hit');
+ const absorbed=Math.min(armor,amount);armor-=absorbed;hp=Math.max(0,hp-(amount-absorbed));
+ hpEl.textContent=Math.round(hp);document.querySelector('#armor').textContent=Math.round(armor);
+ if(hp<=0){
+  say('You fell! Respawning...');
+  setTimeout(respawn,1200);
+ }
 }
 
-/* MOVEMENT */
-let previous=performance.now();
+// VICTORY
+let victoryShown=false;
+function showVictory(title,description){
+ if(victoryShown)return;
+ victoryShown=true;
+ document.querySelector('#victoryTitle').textContent=title;
+ document.querySelector('#victoryText').textContent=description;
+ document.querySelector('#victory').style.display='flex';
+ sfx('victory');
+}
+document.querySelector('#continueBtn').addEventListener('pointerdown',()=>{
+ document.querySelector('#victory').style.display='none';
+ victoryShown=false;
+});
 
+// ATTACK
+let swordSwingUntil=0;
+function attack(){
+ if(hp<=0||victoryShown)return;
+ swordSwingUntil=performance.now()+350;sfx('sword');
+ const hitPos=player.position.clone().add(new THREE.Vector3(0,1.2,-1).applyAxisAngle(new THREE.Vector3(0,1,0),yaw));
+ if(player.position.distanceTo(demon.position)<4.8&&demonHP>0){
+  demonHP--;burst(demon.position.clone().add(new THREE.Vector3(0,2,0)),0xff4b35);
+  demon.rotation.y+=.25;sfx('hit');say('Demon hit! '+demonHP+' HP');
+  if(demonHP<=0){
+   demon.visible=false;gems+=20;gemEl.textContent=gems;
+   completeQuest(3);say('Demon defeated! +20 relics');
+  }
+  return;
+ }
+ if(player.position.distanceTo(monster.position)<4.2&&monsterHP>0){
+  monsterHP--;burst(monster.position.clone().add(new THREE.Vector3(0,1.5,0)),0x9cff67);
+  sfx('hit');
+  if(monsterHP<=0){
+   monster.visible=false;gems+=5;gemEl.textContent=gems;
+   completeQuest(1);say('Guardian defeated! +5 relics');
+  }else say('Hit! Guardian weakened');
+  return;
+ }
+ if(dragon.visible&&player.position.distanceTo(dragon.position)<8){
+  dragonHP=Math.max(0,dragonHP-2);
+  burst(dragon.position.clone(),0xff8a36,20);sfx('hit');
+  say('Dragon hit! '+dragonHP+' HP');
+  if(dragonHP<=0){
+   dragon.visible=false;gems+=50;gemEl.textContent=gems;
+   completeQuest(4);say('ANCIENT DRAGON DEFEATED! +50 relics');
+  }
+  return;
+ }
+ let target=null;
+ for(const en of enemies){
+  if(en.g.visible&&player.position.distanceTo(en.g.position)<4.6){target=en;break;}
+ }
+ if(target){
+  target.hp--;burst(target.g.position.clone().add(new THREE.Vector3(0,1.4,0)),0xffd45c);
+  sfx('hit');
+  if(target.g===boss)bossHP=Math.max(0,bossHP-1);
+  if(target.hp<=0){
+   target.g.visible=false;const reward=target.g===boss?100:10;
+   gems+=reward;gemEl.textContent=gems;
+   if(target.g===boss){
+    bossHP=0;completeQuest(5);
+    showVictory('🏆 VICTORY!','You defeated the Ancient Titan and conquered the Lost World!');
+   }else say('Monster defeated! +'+reward+' relics');
+  }else say('Enemy hit! '+target.hp+' HP');
+ }else interactChest();
+}
+document.querySelector('#attack').addEventListener('pointerdown',e=>{e.preventDefault();attack();});
+
+// MAP
+const mapCanvas=document.querySelector('#map');
+const mapCtx=mapCanvas.getContext('2d');
+function drawMap(){
+ const c=mapCtx;c.clearRect(0,0,180,180);
+ c.fillStyle='#1b3829';c.fillRect(0,0,180,180);
+ c.strokeStyle='#52775b';c.lineWidth=2;
+ c.beginPath();c.moveTo(0,90);c.lineTo(180,90);c.moveTo(90,0);c.lineTo(90,180);c.stroke();
+ c.fillStyle='#368da6';c.fillRect(0,75,180,13);
+ function dot(x,z,color,r=4){
+  const mx=90+(x-player.position.x)*1.25;
+  const my=90+(z-player.position.z)*1.25;
+  if(mx>-5&&mx<185&&my>-5&&my<185){
+   c.fillStyle=color;c.beginPath();c.arc(mx,my,r,0,Math.PI*2);c.fill();
+  }
+ }
+ dot(0,-19,'#f2d16a',6);
+ chests.forEach(ch=>{if(!ch.userData.open)dot(ch.position.x,ch.position.z,'#ffe26b',4);});
+ if(monster.visible)dot(monster.position.x,monster.position.z,'#a5ef70',5);
+ if(demon.visible)dot(demon.position.x,demon.position.z,'#ff4545',5);
+ if(boss.visible)dot(boss.position.x,boss.position.z,'#e58cff',6);
+ if(dragon.visible)dot(dragon.position.x,dragon.position.z,'#ff9b37',6);
+ c.fillStyle='#ffffff';c.beginPath();c.arc(90,90,5,0,Math.PI*2);c.fill();
+ c.strokeStyle='#ffffff';c.lineWidth=2;c.stroke();
+}
+
+// LANDSCAPE
+async function enterGameMode(){
+ try{
+  if(!document.fullscreenElement)await document.documentElement.requestFullscreen();
+  if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');
+ }catch(e){}
+}
+document.addEventListener('pointerdown',enterGameMode,{once:true});
+
+// GAME LOOP
+let last=performance.now(),lastRoar=0,dragonNextAttack=0,dragonAttackUntil=0,dragonAttackHit=false;
 function animate(now){
  requestAnimationFrame(animate);
+ const dt=Math.min((now-last)/1000,.04);last=now;
+ let ix=joy.x+(keys.d?1:0)-(keys.a?1:0);
+ let iz=joy.y+(keys.s?1:0)-(keys.w?1:0);
+ let len=Math.hypot(ix,iz);
+ if(len>1){ix/=len;iz/=len;}
+ const moving=len>.08;
+ let speed=4.2;
+ if(running&&moving&&stamina>1){speed=7.5;stamina=Math.max(0,stamina-22*dt);}
+ else{running=false;runBtn.textContent='RUN';stamina=Math.min(100,stamina+(moving?3:12)*dt);}
+ document.querySelector('#stamina').textContent=Math.round(stamina);
+ if(moving){
+  const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+  const right=new THREE.Vector3(forward.z,0,-forward.x);
+  player.position.addScaledVector(right,ix*speed*dt);
+  player.position.addScaledVector(forward,iz*speed*dt);
+  player.rotation.y=Math.atan2(ix,iz)+yaw;
+  if(now-lastFootstep>(running?260:430)){
+   lastFootstep=now;sfx(running?'run':'footstep');
+  }
+ }
+ if(now<dodgeUntil)player.position.addScaledVector(dodgeDirection,12*dt);
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-42,42);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-50,42);
+ const t=now*.001;
+ player.position.y=Math.abs(Math.sin(t*9))*(moving?.055:0);
+ if(now<swordSwingUntil){
+  const p=1-(swordSwingUntil-now)/350;
+  sword.rotation.x=-Math.sin(p*Math.PI)*1.5;
+  sword.rotation.z=-Math.sin(p*Math.PI)*.8;
+ }else{sword.rotation.x=0;sword.rotation.z=0;}
 
- const dt=Math.min((now-previous)/1000,.04);
- previous=now;
+ monster.position.y=monster.visible?Math.sin(t*2)*.08:0;
 
- const speed=sprint?7:4;
+ // ENEMY AI
+ for(const en of enemies){
+  if(!en.g.visible)continue;
+  const dx=player.position.x-en.g.position.x,dz=player.position.z-en.g.position.z;
+  const dist=Math.hypot(dx,dz);
+  if(dist<15&&dist>1.7){
+   const enemySpeed=en.boss?1.45:1.7;
+   en.g.position.x+=dx/dist*dt*enemySpeed;
+   en.g.position.z+=dz/dist*dt*enemySpeed;
+   en.g.rotation.y=Math.atan2(dx,dz);
+  }
+  en.arms.forEach((a,i)=>{a.rotation.x=dist<4?Math.sin(t*12+i)*.8:Math.sin(t*3+i)*.12;});
+  const range=en.boss?3.8:2.1;
+  if(dist<range&&now-en.attack>1400){
+   en.attack=now;damagePlayer(en.boss?22:8);
+   if(en.boss){say('ANCIENT TITAN SMASH ATTACK!');sfx('smash');}
+  }
+ }
+ document.querySelector('#bossbar').style.display=boss.visible&&player.position.distanceTo(boss.position)<24?'block':'none';
+ document.querySelector('#bossfill').style.width=(bossHP/20*100)+'%';
+ document.querySelector('#dragonbar').style.display=dragon.visible&&player.position.distanceTo(dragon.position)<42?'block':'none';
+ document.querySelector('#dragonfill').style.width=(dragonHP/30*100)+'%';
 
- const forward=new THREE.Vector3(
-  -Math.sin(player.yaw),0,-Math.cos(player.yaw)
- );
+ // DAY / NIGHT
+ dayClock=(dayClock+dt*.018)%1;
+ const night=Math.max(0,Math.sin(dayClock*Math.PI*2)*.5+.5);
+ sun.intensity=2.5-night*1.7;
+ scene.fog.color.setHSL(.42,.16,.68-night*.25);
+ scene.background.copy(scene.fog.color);
 
- const right=new THREE.Vector3(
-  Math.cos(player.yaw),0,-Math.sin(player.yaw)
- );
-
- const moveX=
-  (forward.x*(-joyY)+right.x*joyX)*speed*dt;
-
- const moveZ=
-  (forward.z*(-joyY)+right.z*joyX)*speed*dt;
-
- const nextX=player.x+moveX;
- const nextZ=player.z+moveZ;
-
- if(!blocked(nextX,player.z)){
-  player.x=nextX;
+ // DEMON AI
+ if(demon.visible){
+  const dx=player.position.x-demon.position.x,dz=player.position.z-demon.position.z;
+  const dist=Math.hypot(dx,dz);
+  if(dist<18&&dist>2.1){
+   demon.position.x+=dx/dist*dt*1.45;
+   demon.position.z+=dz/dist*dt*1.45;
+   demon.rotation.y=Math.atan2(dx,dz);
+  }
+  demon.position.y=Math.sin(t*3)*.07;
+  demonArms.forEach((a,i)=>{
+   a.rotation.x=dist<4?Math.sin(t*11+i)*.65:Math.sin(t*4+i)*.22;
+   a.rotation.z=(i===0?-.08:.08)+Math.sin(t*3+i)*.08;
+  });
+  demonLegs.forEach((l,i)=>l.rotation.x=Math.sin(t*4+i*Math.PI)*.18);
+  if(dist<3.3&&now-demonAttackAt>1900){
+   demonAttackAt=now;damagePlayer(13);say('DEMON CLAW ATTACK!');
+   if(soundOn)roar();
+  }
+  if(soundOn&&dist<7&&now-lastRoar>5000){roar();lastRoar=now;}
  }
 
- if(!blocked(player.x,nextZ)){
-  player.z=nextZ;
+ // DRAGON FLIGHT
+ if(dragon.visible){
+  dragon.position.x=-13+Math.sin(t*.32)*7;
+  dragon.position.y=7.5+Math.sin(t*1.1)*1.4;
+  dragon.position.z=-35+Math.cos(t*.22)*3;
+  dragon.rotation.z=Math.sin(t*1.1)*.045;
+  dragon.userData.wings.forEach(w=>{
+   w.wing.rotation.z=w.side*(.08+Math.sin(t*5)*.55);
+   w.wing.rotation.x=Math.sin(t*5)*.12;
+  });
+  dragon.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*3+i)*.12);
+  dragon.userData.tail.rotation.x=Math.sin(t*2)*.16;
+  dragon.userData.tail.rotation.y=Math.sin(t*1.5)*.2;
+  const dragonDistance=dragon.position.distanceTo(player.position);
+  const dx=player.position.x-dragon.position.x,dz=player.position.z-dragon.position.z;
+  dragon.rotation.y=Math.atan2(-dx,-dz);
+  if(dragonDistance<38&&now>dragonNextAttack){
+   dragonNextAttack=now+4500;dragonAttackUntil=now+1300;dragonAttackHit=false;
+   say('WARNING! DRAGON FIRE ATTACK!');sfx('fire');
+  }
+  dragon.userData.fire.visible=now<dragonAttackUntil;
+  if(now<dragonAttackUntil){
+   dragon.userData.fire.scale.setScalar(.8+Math.random()*.5);
+   if(dragonDistance<30&&!dragonAttackHit){
+    dragonAttackHit=true;damagePlayer(16);say('DRAGON FIRE HIT!');
+   }
+  }
  }
 
- player.x=Math.max(-15,Math.min(15,player.x));
- player.z=Math.max(-15,Math.min(15,player.z));
+ // BUTTERFLIES
+ butterflies.forEach(b=>{
+  const q=t*1.15+b.phase;
+  b.g.position.set(b.base.x+Math.sin(q)*1.5,b.base.y+Math.sin(q*2)*.45,b.base.z+Math.cos(q)*1.2);
+  b.g.rotation.y=Math.sin(q)*.65;
+  b.g.userData.wings.forEach(w=>w.mesh.rotation.y=w.side*Math.sin(t*17+b.phase)*.8);
+ });
+ fireflies.forEach(o=>{
+  o.f.position.y=.6+Math.sin(t*2+o.phase)*.5;
+  o.f.position.x+=Math.sin(t+o.phase)*dt*.12;
+ });
 
- player.vy-=18*dt;
- player.y+=player.vy*dt;
+ updateParticles(dt);
+ drawMap();
 
- if(player.y<=1.7){
-  player.y=1.7;
-  player.vy=0;
-  player.grounded=true;
- }
-
- camera.position.set(player.x,player.y,player.z);
- camera.rotation.set(player.pitch,player.yaw,0);
-
- /* HAND MOVEMENT */
- if(handSwing>0){
-  hand.rotation.x=-handSwing*2;
-  hand.rotation.y=handSwing;
-  handSwing=Math.max(0,handSwing-dt*2.5);
- }else{
-  hand.rotation.x=0;
-  hand.rotation.y=0;
- }
-
- updateDayNight(dt);
-
+ // CAMERA
+ const target=new THREE.Vector3(player.position.x,1.4,player.position.z);
+ const camOffset=new THREE.Vector3(0,5.5,9.5);
+ camOffset.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+ camOffset.applyAxisAngle(new THREE.Vector3(1,0,0),pitch);
+ camera.position.lerp(target.clone().add(camOffset),.09);
+ camera.lookAt(target.clone().add(new THREE.Vector3(0,.4,-1.5)));
  renderer.render(scene,camera);
 }
-
 requestAnimationFrame(animate);
 
-/* RESIZE */
-addEventListener("resize",()=>{
+// RESIZE
+addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
-
  renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 });
 </script>
-
 </body>
 </html>
